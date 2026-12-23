@@ -1,0 +1,35 @@
+# Finding patients and opening charts on the ward desk demo, with test data from a file.
+# patients.csv holds made-up patients; every record number starts with TEST-.
+
+Suite: Ward desk patients
+Data patients: patients.csv
+
+Before each test:
+  Log in as nurse
+
+Test: Search finds a patient by record number @smoke
+  Type TEST-1003 into Find patient
+  Press Enter in Find patient
+  Check the Patients table has 1 row
+  Check the page shows "Nguyen, Linh"
+
+Test: An oncology patient's chart shows their unit
+  Use a test patient from patients where unit is Oncology
+  Open patient {patient.name}
+  Check the Record shows {patient.record}
+  Check the Unit shows "Oncology"
+
+Test: Every patient's chart opens
+  For each patient in patients
+  Open patient {patient.name}
+  Check the Record shows {patient.record}
+  Check the Room shows {patient.room}
+
+Test: An urgent note is saved on the chart
+  Open patient Berg, Lars
+  Go to the Notes tab
+  Make up a unique name like "Test note" as {note}
+  Type {note} into New note
+  Tick Urgent
+  Click Save note
+  Check the Notes list shows "URGENT: {note}"

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.1: Orders</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead"><span class="brand">Order desk</span><span class="note" style="color:#d1f0ec">Version 1.1</span></header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Main">
+    <nav aria-label="Main">
+      <a id="side-orders" href="index.html">Orders</a>
+      <a id="side-new" href="new.html">New order</a>
+      <a id="side-reports" href="reports.html">Reports</a>
+    </nav>
+  </aside>
+  <main>
+  <h1>Orders</h1>
+  <div class="tools">
+    <label for="find">Find orders</label>
+    <input id="find" name="q" type="search" placeholder="Order or customer">
+    <button id="find-btn" type="button">Find</button>
+  </div>
+  <table id="orders" data-testid="orders">
+    <thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>ORD-1001</td><td>Avery Stone</td><td>Desk lamp</td><td>Open</td><td class="num">36.00</td><td><a href="order.html?id=ORD-1001">View</a></td></tr>
+      <tr><td>ORD-1002</td><td>Jordan Lee</td><td>Office chair</td><td>Shipped</td><td class="num">149.00</td><td><a href="order.html?id=ORD-1002">View</a></td></tr>
+      <tr><td>ORD-1003</td><td>Riley Park</td><td>Cable kit</td><td>Open</td><td class="num">52.00</td><td><a href="order.html?id=ORD-1003">View</a></td></tr>
+      <tr><td>ORD-1004</td><td>Casey Moore</td><td>Monitor arm</td><td>Closed</td><td class="num">89.50</td><td><a href="order.html?id=ORD-1004">View</a></td></tr>
+      <tr><td>ORD-1006</td><td>Taylor Quinn</td><td>Standing mat</td><td>Open</td><td class="num">64.25</td><td><a href="order.html?id=ORD-1006">View</a></td></tr>
+    </tbody>
+  </table>
+  <p id="shown" class="note">5 orders</p>
+  <section class="summary" data-testid="summary" aria-label="Summary">
+    <div class="tile" id="tile-updated"><span>Updated</span><b id="updated">now</b></div>
+    <div class="tile" id="tile-total"><span>Order value</span><b>390.75</b></div>
+    <div class="tile" id="tile-open"><span>Open orders</span><b>3</b></div>
+  </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

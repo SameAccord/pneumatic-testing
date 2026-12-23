@@ -1,0 +1,12 @@
+{
+  "rules": [
+    { "table": "#orders", "column": "Date", "format": "date:MM/DD/YYYY", "sorted": "desc date:MM/DD/YYYY" },
+    { "table": "#orders", "column": "Order", "sorted": "desc natural" },
+    { "table": "#orders", "column": "Customer", "format": "text" },
+    { "table": "#orders", "column": "Amount", "format": "currency:$:2" },
+    { "table": "#orders", "column": "Rate", "format": "percent:1" },
+    { "table": "#orders", "column": "Phone", "format": "phone" },
+    { "label": "Statement date", "format": "date:MM/DD/YYYY" },
+    { "label": "Balance", "format": "currency:$:2" }
+  ]
+}

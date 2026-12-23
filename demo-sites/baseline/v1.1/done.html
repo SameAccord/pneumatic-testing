@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.1: Order saved</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead"><span class="brand">Order desk</span><span class="note" style="color:#d1f0ec">Version 1.1</span></header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Main">
+    <nav aria-label="Main">
+      <a id="side-orders" href="index.html">Orders</a>
+      <a id="side-new" href="new.html">New order</a>
+      <a id="side-reports" href="reports.html">Reports</a>
+    </nav>
+  </aside>
+  <main>
+  <h1>Order saved</h1>
+  <p id="done-message">Order ORD-1007 saved for <span id="done-customer"></span>.</p>
+  <a href="index.html">Back to orders</a>
+  </main>
+</div>
+<script>
+  document.getElementById("done-customer").textContent = new URLSearchParams(location.search).get("customer") || "a customer";
+</script>
+</body>
+</html>

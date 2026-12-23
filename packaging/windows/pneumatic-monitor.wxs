@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  pneumatic-monitor MSI (WiX Toolset v5, `wix build`). Build it with build-msi.ps1, which passes:
+    Version        MSI product version (major.minor.patch)
+    ExePath        pneumatic-monitor.exe to install (already signed, for a release)
+    ExampleChecks  examples/monitor/checks.yaml
+    LicenseMit     LICENSE-MIT
+    LicenseApache  LICENSE-APACHE
+    LicenseAxe     vendor/axe-core-LICENSE (axe-core is compiled into the exe)
+    Notices        THIRD-PARTY-NOTICES.txt (the licences of everything compiled into the exe)
+
+  What it does: installs pneumatic-monitor.exe and the licenses to C:\Program Files\pneumatic-monitor\,
+  adds that folder to the system PATH, and creates C:\ProgramData\pneumatic-monitor\ with
+  checks.example.yaml in it.
+
+  What it does not do: create a scheduled task, a service account, a checks.yaml, or the
+  inbox and state folders (`pneumatic-monitor install ...` creates those, with restricted
+  permissions). Uninstall deletes the default scheduled task and removes only the files this
+  package installed, so a site's checks.yaml, inbox and state stay.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Never change the UpgradeCode: it ties every version together, so a newer MSI replaces an older one. -->
+  <Package
+      Name="pneumatic-monitor"
+      Manufacturer="pneumatic contributors"
+      Version="$(var.Version)"
+      UpgradeCode="C3C6E4BA-B37B-4004-8E95-84BCA913E17A"
+      Scope="perMachine"
+      Language="1033"
+      Compressed="yes">
+
+    <SummaryInformation Description="pneumatic-monitor: synthetic checks for servers" Manufacturer="pneumatic contributors" />
+
+    <!--
+      AllowDowngrades: installing the previous MSI over a newer one is the rollback (docs/monitor.md
+      "Upgrades and rollback"). Like an upgrade, it keeps the scheduled task, its account, the
+      checks file and the stored credentials: the task is removed only on a real uninstall.
+      It also lets a release replace its release candidate, which has the same version number.
+    -->
+    <MajorUpgrade AllowDowngrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Add/Remove Programs -->
+    <Property Id="ARPHELPLINK" Value="https://github.com/SameAccord/pneumatic-testing" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/SameAccord/pneumatic-testing" />
+    <Property Id="ARPCOMMENTS" Value="Synthetic checks for servers, reported to Zabbix. Run pneumatic-monitor install after setup." />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="pneumatic-monitor" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATAFOLDER" Name="pneumatic-monitor" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="pneumatic-monitor" Level="1">
+      <!--
+        Both folders: SYSTEM and Administrators may change them, users may read. Inherited
+        permissions are not enough: any user may create files in C:\ProgramData, and in a folder
+        on a data drive when INSTALLFOLDER points there, and the task runs what it finds.
+      -->
+      <Component Id="PneumaticMonitorExe" Directory="INSTALLFOLDER">
+        <CreateFolder>
+          <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+        </CreateFolder>
+        <File Id="PneumaticMonitorExe" Source="$(var.ExePath)" Name="pneumatic-monitor.exe" KeyPath="yes" />
+        <!-- removed from PATH again on uninstall -->
+        <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
+      </Component>
+
+      <!--
+        The Event Log source for `run - -event-log` (docs/monitor.md "Windows Event Log"): the .NET
+        Framework's message file shows each event's text as written. Removed on uninstall; the
+        events already written stay in the Application log.
+      -->
+      <Component Id="EventLogSource" Directory="INSTALLFOLDER" Bitness="always64">
+        <RegistryKey Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\EventLog\Application\pneumatic-monitor">
+          <RegistryValue Name="EventMessageFile" Type="expandable" Value="%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\EventLogMessages.dll" KeyPath="yes" />
+          <RegistryValue Name="TypesSupported" Type="integer" Value="7" />
+        </RegistryKey>
+      </Component>
+
+      <Component Id="LicenseMit" Directory="INSTALLFOLDER">
+        <File Id="LicenseMit" Source="$(var.LicenseMit)" Name="LICENSE-MIT" KeyPath="yes" />
+      </Component>
+      <Component Id="LicenseApache" Directory="INSTALLFOLDER">
+        <File Id="LicenseApache" Source="$(var.LicenseApache)" Name="LICENSE-APACHE" KeyPath="yes" />
+      </Component>
+      <Component Id="LicenseAxe" Directory="INSTALLFOLDER">
+        <File Id="LicenseAxe" Source="$(var.LicenseAxe)" Name="axe-core-LICENSE-MPL-2.0" KeyPath="yes" />
+      </Component>
+      <Component Id="ThirdPartyNotices" Directory="INSTALLFOLDER">
+        <File Id="ThirdPartyNotices" Source="$(var.Notices)" Name="THIRD-PARTY-NOTICES.txt" KeyPath="yes" />
+      </Component>
+
+      <!--
+        Only checks.example.yaml belongs to the package. A folder is removed on uninstall only
+        when it is empty, so a site's own files keep it in place.
+      -->
+      <Component Id="ExampleChecks" Directory="DATAFOLDER">
+        <CreateFolder>
+          <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;BU)" />
+        </CreateFolder>
+        <File Id="ChecksExample" Source="$(var.ExampleChecks)" Name="checks.example.yaml" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!--
+      On uninstall (not on upgrade), delete the scheduled task `pneumatic-monitor install` made, so
+      it does not go on failing every few minutes. Runs as LocalSystem before the exe is
+      removed. Return="ignore": whatever it returns, the uninstall goes on. A task with a
+      custom name, and the local account, are left alone (see README.md).
+    -->
+    <CustomAction Id="RemoveScheduledTask" FileRef="PneumaticMonitorExe" ExeCommand="uninstall --quiet"
+        Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveScheduledTask" Before="RemoveFiles"
+          Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

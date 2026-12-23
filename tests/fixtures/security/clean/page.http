@@ -1,0 +1,21 @@
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Security-Policy: default-src 'self'; script-src 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Cache-Control: no-store
+Set-Cookie: SessionId=synthetic-session-1; Path=/; Secure; HttpOnly; SameSite=Lax
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Records</title></head>
+<body>
+<h1>Record REC-0042</h1>
+<p id="name">Example, Alice</p>
+<form id="login" method="post" action="/login">
+  <input name="user"><input name="password" type="password" autocomplete="off">
+  <button>Sign in</button>
+</form>
+<a href="https://other.example.test/" target="_blank" rel="noopener">Help</a>
+</body></html>

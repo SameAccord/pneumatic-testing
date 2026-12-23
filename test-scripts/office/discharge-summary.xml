@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up example for Pneumatic. Not a real record. -->
+<ClinicalDocument xmlns="urn:hl7-org:v3">
+  <templateId root="2.16.840.1.113883.10.20.22.1.8"/>
+  <id root="2.16.840.1.113883.19.5.99999.1" extension="DEMO-DS-0001"/>
+  <code code="18842-5" codeSystem="2.16.840.1.113883.6.1" displayName="Discharge Summary"/>
+  <title>Discharge Summary</title>
+  <effectiveTime value="20261222093000-0600"/>
+  <recordTarget>
+    <patientRole>
+      <id root="2.16.840.1.113883.19.5" extension="MRN-000101"/>
+      <patient>
+        <name><given>Alice</given><family>Example</family></name>
+        <administrativeGenderCode code="F" displayName="Female"/>
+        <birthTime value="19580314"/>
+      </patient>
+    </patientRole>
+  </recordTarget>
+  <author>
+    <time value="20261222093000-0600"/>
+    <assignedAuthor><id root="9"/><assignedPerson><name>Dr. Demo Provider</name></assignedPerson></assignedAuthor>
+  </author>
+  <custodian><assignedCustodian><representedCustodianOrganization><name>Demo Hospital</name></representedCustodianOrganization></assignedCustodian></custodian>
+  <component>
+    <structuredBody>
+      <component>
+        <section>
+          <title>Hospital Course</title>
+          <text><paragraph>Admitted with community-acquired pneumonia, improved on antibiotics.</paragraph></text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <title>Discharge Medications</title>
+          <text>
+            <table>
+              <thead><tr><th>Medication</th><th>Directions</th></tr></thead>
+              <tbody>
+                <tr><td>Amoxicillin 875 mg</td><td>Twice daily for 5 days</td></tr>
+                <tr><td>Acetaminophen 650 mg</td><td>Every 6 hours as needed</td></tr>
+              </tbody>
+            </table>
+          </text>
+        </section>
+      </component>
+    </structuredBody>
+  </component>
+</ClinicalDocument>

@@ -1,0 +1,50 @@
+{
+  "id": "6a1c9e3e-0d1b-4c56-9f0e-1f2a3b4c5d6e",
+  "version": "2.0",
+  "name": "fixture",
+  "url": "http://127.0.0.1:8099",
+  "tests": [{
+    "id": "b0d6f1a2-1111-4a2b-8c3d-000000000001",
+    "name": "Sign in and search",
+    "commands": [{
+      "id": "c1", "comment": "", "command": "open", "target": "/", "targets": [], "value": ""
+    }, {
+      "id": "c2", "comment": "", "command": "setWindowSize", "target": "1280x720", "targets": [], "value": ""
+    }, {
+      "id": "c3", "comment": "", "command": "waitForElementVisible", "target": "id=username", "targets": [], "value": "30000"
+    }, {
+      "id": "c4", "comment": "", "command": "click", "target": "id=username",
+      "targets": [["id=username", "id"], ["name=username", "name"], ["css=#username", "css:finder"]], "value": ""
+    }, {
+      "id": "c5", "comment": "", "command": "type", "target": "id=username", "targets": [], "value": "qa.user"
+    }, {
+      "id": "c6", "comment": "", "command": "type", "target": "name=password", "targets": [], "value": "not-a-real-password"
+    }, {
+      "id": "c7", "comment": "", "command": "click", "target": "css=#signin", "targets": [], "value": ""
+    }, {
+      "id": "c8", "comment": "", "command": "assertText", "target": "css=h1", "targets": [], "value": "Record search"
+    }, {
+      "id": "c9", "comment": "", "command": "type", "target": "xpath=//input[@id='record']", "targets": [], "value": "REC-0042"
+    }, {
+      "id": "c10", "comment": "", "command": "click", "target": "id=go", "targets": [], "value": ""
+    }, {
+      "id": "c10b", "comment": "", "command": "pause", "target": "200", "targets": [], "value": ""
+    }, {
+      "id": "c11", "comment": "", "command": "waitForElementNotVisible", "target": "id=overlay", "targets": [], "value": "10000"
+    }, {
+      "id": "c12", "comment": "", "command": "verifyText", "target": "css=#result .name", "targets": [], "value": "Example, Alice"
+    }, {
+      "id": "c13", "comment": "", "command": "assertTitle", "target": "Fixture Records", "targets": [], "value": ""
+    }, {
+      "id": "c14", "comment": "", "command": "storeText", "target": "css=#result .dob", "targets": [], "value": "dob"
+    }, {
+      "id": "c15", "comment": "", "command": "click", "target": "linkText=Sign out", "targets": [], "value": ""
+    }]
+  }],
+  "suites": [{
+    "id": "s1", "name": "Default Suite", "persistSession": false, "parallel": false, "timeout": 300,
+    "tests": ["b0d6f1a2-1111-4a2b-8c3d-000000000001"]
+  }],
+  "urls": ["http://127.0.0.1:8099/"],
+  "plugins": []
+}

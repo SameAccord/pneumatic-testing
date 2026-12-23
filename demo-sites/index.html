@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pneumatic demo sites</title>
+<link rel="stylesheet" href="/shared.css">
+</head>
+<body>
+<header class="site"><strong>Pneumatic demo sites</strong></header>
+<main>
+  <div class="card">
+    <h1>Demo sites, easy to hard</h1>
+    <p class="muted">Every name, order and number on these pages is made up.</p>
+    <ol class="ladder" id="ladder">
+      <li><a id="l1" href="/l1-static/">Level 1: static HTML</a> (links, a form that posts to the server)</li>
+      <li><a id="l2" href="/l2-dynamic/">Level 2: dynamic JavaScript</a> (delayed loading, modal, toast, iframe, shadow DOM)</li>
+      <li><a id="l3" href="/l3-spa/">Level 3: single-page app</a> (client routing, sign-in, list, detail, edit)</li>
+      <li>Level 4: Blazor Server (SignalR circuit) and <a id="l4wasm" href="/l4-blazor-wasm/">Blazor WebAssembly</a>; both are .NET projects built separately</li>
+      <li><a id="l5" href="/l5-canvas/">Level 5: canvas</a> (controls drawn on a canvas) and <a id="l5gl" href="/l5-canvas/webgl.html">WebGL</a></li>
+      <li><a id="l6" href="/l6-heavy/">Level 6: heavy page</a> (5,000-row grid and hundreds of images, for memory)</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Kinds of things to test</h2>
+    <p class="muted">One page per kind; docs/demo-coverage.md maps each to its flow.</p>
+    <ul id="kinds">
+      <li><a id="k-modals" href="/modals/">Pop-ups and modals</a> (cookie banner, late pop-up, stacked modals, native dialogs, drawer, menu, alert, confirm, prompt, toasts)</li>
+      <li><a id="k-data" href="/data/">Heavy data</a> (5,000 orders paged by the server, sort, filter, search, deep links) and <a id="k-infinite" href="/data/infinite.html">infinite scroll</a></li>
+      <li><a id="k-graphics" href="/graphics/">Charts</a> (SVG and canvas, checked against their numbers), <a id="k-board" href="/graphics/board.html">drag and drop</a> and <a id="k-widgets" href="/graphics/widgets.html">widgets</a></li>
+      <li><a id="k-files" href="/files/">Downloads and uploads</a> (PDF, CSV, XLSX, DOCX, ZIP, PNG, text, a 20 MB file) and a <a id="k-report" href="/files/report.html">report with its PDF</a></li>
+      <li><a id="k-forms" href="/forms/">Forms</a> (field rules, an error summary, the server's own checks)</li>
+      <li><a id="k-ux" href="/ux/">Windows, accessibility, layouts, languages, printing, frames and shadow DOM</a></li>
+      <li><a id="k-live" href="/live/">Sessions, slow and failing requests, offline, live updates</a></li>
+      <li><a id="k-baseline" href="/baseline/">Order desk 1.0 and 1.1</a> (the baseline drill: twelve written-down changes)</li>
+      <li><a id="k-ward" href="/ward/">Ward desk</a> (sign-in by role, patient search, a chart with tabs, medication orders a pharmacist verifies; for the plain-English scripts in <code>test-scripts/ward</code>)</li>
+      <li><a id="k-shifter" href="/shifter/">Shape-shifter</a> (a screen that keeps changing its look, for timing screen reading: canvas and image text, decoys, pop-overs, replay by seed)</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

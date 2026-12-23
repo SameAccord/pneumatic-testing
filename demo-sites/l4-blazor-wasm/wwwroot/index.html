@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Level 4: Blazor WebAssembly</title>
+    <!-- served under /l4-blazor-wasm/ by the demo server -->
+    <base href="/l4-blazor-wasm/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="importmap"></script>
+</head>
+<body>
+    <div id="app"><p id="booting">Loading the .NET runtime...</p></div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+</html>

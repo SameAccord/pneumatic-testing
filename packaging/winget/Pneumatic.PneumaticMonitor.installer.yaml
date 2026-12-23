@@ -1,0 +1,30 @@
+## Template: new-manifest.ps1 fills in {{VERSION}}, {{MSI_URL}}, {{MSI_SHA256}} and
+## {{PRODUCT_CODE}}. See packaging/windows/README.md.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+
+PackageIdentifier: Pneumatic.PneumaticMonitor
+PackageVersion: "{{VERSION}}"
+# Windows Server 2016 / Windows 10 and later (what Rust's Windows target supports)
+MinimumOSVersion: 10.0.14393.0
+InstallerType: wix
+Scope: machine
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+Commands:
+  - pneumatic-monitor
+ProductCode: "{{PRODUCT_CODE}}"
+AppsAndFeaturesEntries:
+  - DisplayName: pneumatic-monitor
+    Publisher: pneumatic contributors
+    ProductCode: "{{PRODUCT_CODE}}"
+    UpgradeCode: "{C3C6E4BA-B37B-4004-8E95-84BCA913E17A}"
+    InstallerType: wix
+Installers:
+  - Architecture: x64
+    InstallerUrl: "{{MSI_URL}}"
+    InstallerSha256: "{{MSI_SHA256}}"
+ManifestType: installer
+ManifestVersion: 1.10.0

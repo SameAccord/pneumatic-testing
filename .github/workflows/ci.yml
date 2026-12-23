@@ -1,0 +1,747 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      upload_fixture_sarif:
+        description: Upload the fixture app's security findings to GitHub code scanning
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # A debug build of every test and example in the workspace, with full debug info, ran
+      # the Ubuntu runner out of disk. Remove toolchains this job never uses (Android SDK,
+      # .NET, Haskell, CodeQL) and keep only line tables in the test build.
+      - name: Free disk space (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          df -h /
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --features mssql -- -D warnings
+      - name: Tests (no browser needed)
+        run: cargo test --workspace --features mssql
+        env:
+          # line numbers in backtraces, without full debug info (a fraction of the disk)
+          CARGO_PROFILE_DEV_DEBUG: line-tables-only
+          CARGO_PROFILE_TEST_DEBUG: line-tables-only
+      - name: Disk left
+        if: always() && runner.os == 'Linux'
+        run: df -h /
+
+  js:
+    name: Page scripts (jsdom)
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: tests/js
+      - run: node --test
+        working-directory: tests/js
+
+  sqlserver:
+    name: SQL Server checks
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          # throwaway container that lives only for this job
+          MSSQL_SA_PASSWORD: Pneumatic-Test-Only-1
+        ports:
+          - 1433:1433
+    env:
+      PNEUMATIC_MSSQL_TEST: Server=tcp:127.0.0.1,1433;User Id=sa;Password=Pneumatic-Test-Only-1;TrustServerCertificate=true
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Stored procedure, freshness and compare checks (library and pneumatic-monitor)
+        run: cargo test --features mssql,monitor --test db_checks -- --nocapture
+      - name: Audit-log checks
+        run: cargo test --features mssql --test audit_log -- --nocapture
+      - name: SQL test steps (query, setup scripts, write policy)
+        run: cargo test --features mssql --test sql_steps -- --nocapture
+
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+
+  deny:
+    name: cargo deny (licenses, advisories, sources)
+    runs-on: ubuntu-latest
+    steps:
+      # SHA-256 repository: see the rust job
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      # deny.toml: the allowed licenses, advisories, crate sources
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+      # the licence texts that ship with every binary still match Cargo.lock
+      - name: THIRD-PARTY-NOTICES.txt is up to date
+        run: python3 packaging/third_party_notices.py --check
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustup component add llvm-tools-preview && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo install cargo-llvm-cov --locked
+      - name: Line coverage (no browser)
+        run: |
+          cargo llvm-cov -p pneumatic --lib --tests --summary-only | tee coverage.txt
+          cargo llvm-cov report -p pneumatic --html --output-dir coverage-html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage
+          path: |
+            coverage.txt
+            coverage-html
+
+  e2e:
+    name: Real browser (${{ matrix.os }}, ${{ matrix.browser }})
+    # GitHub's Ubuntu and Windows runners ship Google Chrome and Microsoft Edge. Windows is
+    # where Edge behaves differently (it can relaunch itself at start-up), and it is the
+    # platform most servers running these checks will be on.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # only for the SARIF upload below (one leg, opt-in)
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        browser: [chrome, msedge]
+        include:
+          # Ubuntu's AppArmor rules stop Chrome's sandbox for unprivileged users; Windows
+          # keeps the sandbox on.
+          - os: ubuntu-latest
+            no_sandbox: --no-sandbox
+          - os: windows-latest
+            no_sandbox: ""
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Build
+        run: |
+          cargo build --release --example fixture_server --example test_flow --example webdriver_signin --bin pneumatic-webdriver --bin pneumatic-doctor
+          cargo build --release -p pneumatic_test --example fixture_e2e --example timeout_causes --example crash_recovery --example runner_features --bin pneumatic-merge-reports
+      - name: Machine check (browsers, policies, proxy, DevTools, disk)
+        run: >
+          ./target/release/pneumatic-doctor --browser ${{ matrix.browser }} ${{ matrix.no_sandbox }}
+          --url http://127.0.0.1:8099/ --out test-results/doctor
+      - name: Start the fixture app (Linux)
+        if: runner.os != 'Windows'
+        run: ./target/release/examples/fixture_server 127.0.0.1:8099 &
+      - name: Start the fixture app (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Start-Process -FilePath target/release/examples/fixture_server.exe -ArgumentList 127.0.0.1:8099 -WindowStyle Hidden
+      - name: Wait for the fixture app
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/ && exit 0
+            sleep 1
+          done
+          echo "fixture app did not start" >&2
+          exit 1
+      - name: Rust runner
+        run: >
+          ./target/release/examples/fixture_e2e --base-url http://127.0.0.1:8099
+          --browser ${{ matrix.browser }} ${{ matrix.no_sandbox }} --retries 1
+          --scans security --fail-on high --output test-results/rust
+          --junit test-results/rust/junit.xml
+          --sarif test-results/rust/security.sarif --sarif-file-location test
+          --sarif-category pneumatic-fixture
+      - name: Timeout causes and a shared, recycled browser
+        run: >
+          ./target/release/examples/timeout_causes --browser ${{ matrix.browser }}
+          ${{ matrix.no_sandbox }} --recycle-after 2
+      # steps, soft assertions, data rows, roles, projects (Chrome, Edge and, where one is
+      # installed, Firefox) and merged shards; it runs every browser itself, so one leg is enough
+      - name: Runner features (projects, roles, steps, data rows, merge)
+        if: matrix.browser == 'chrome'
+        run: ./target/release/examples/runner_features ${{ matrix.no_sandbox }}
+      - name: A crashed tab and a killed browser mid-run
+        run: >
+          ./target/release/examples/crash_recovery --browser ${{ matrix.browser }}
+          ${{ matrix.no_sandbox }}
+      - name: Example flow with scans and watchdog
+        run: >
+          ./target/release/examples/test_flow --url http://127.0.0.1:8099 ${{ matrix.no_sandbox }}
+          --blazor --watchdog --loops 2 --out test-results/flow
+          --junit test-results/flow/junit.xml
+        env:
+          PNEUMATIC_CHANNEL: ${{ matrix.browser }}
+      - name: Start pneumatic-webdriver (Linux)
+        if: runner.os != 'Windows'
+        run: ./target/release/pneumatic-webdriver --port 4444 --headless &
+      - name: Start pneumatic-webdriver (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Start-Process -FilePath target/release/pneumatic-webdriver.exe -ArgumentList "--port","4444","--headless" -WindowStyle Hidden
+      - name: WebDriver client suite on pneumatic-webdriver
+        run: |
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4444/status && break; sleep 1; done
+          ./target/release/examples/webdriver_signin
+        env:
+          WD_URL: http://127.0.0.1:4444
+          FIXTURE_URL: http://127.0.0.1:8099
+          WD_BROWSER: ${{ matrix.browser }}
+          WD_ARGS: ${{ matrix.no_sandbox }}
+      - name: No browser left running
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            left=$(powershell -NoProfile -Command "@(Get-CimInstance Win32_Process | Where-Object { \$_.Name -match '^(chrome|msedge|chrome-headless-shell)\.exe\$' -and \$_.CommandLine -match 'pneumatic-' -and \$_.CommandLine -notmatch '--type=' }).Count")
+          else
+            left=$(ps -eo comm=,args= | grep -E '^(chrome|msedge|chrome-headless)' | grep 'pneumatic-' | grep -vc -e '--type=' || true)
+          fi
+          echo "pneumatic browsers still running: ${left:-0}"
+          [ "${left:-0}" -eq 0 ]
+      # The fixture app is insecure on purpose, so these alerts are expected and would sit in
+      # the repository's Security tab next to real ones. Upload them only when asked: a manual
+      # run with upload_fixture_sarif, or the repository variable PNEUMATIC_UPLOAD_FIXTURE_SARIF set
+      # to true. Never from forks (their token can't write security events). One leg is enough.
+      - name: Upload the fixture's findings to code scanning
+        if: >-
+          always()
+          && matrix.os == 'ubuntu-latest' && matrix.browser == 'chrome'
+          && hashFiles('test-results/rust/security.sarif') != ''
+          && (inputs.upload_fixture_sarif || vars.PNEUMATIC_UPLOAD_FIXTURE_SARIF == 'true')
+          && (github.event_name != 'pull_request'
+              || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: test-results/rust/security.sarif
+          category: pneumatic-fixture
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.os }}-${{ matrix.browser }}
+          path: test-results
+
+  webkit:
+    name: WebKit (WebKitGTK under Xvfb)
+    # WebKitGTK's MiniBrowser has no headless mode: the tests run on a virtual X display.
+    # tests/webkit.rs starts the fixture app in-process (pneumatic::fixture, the same app as
+    # examples/fixture_server.rs) and fails here, instead of skipping, if no driver is found.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Install WebKitGTK's WebDriver and Xvfb
+        run: |
+          sudo apt-get update
+          # Ubuntu 26.04 renamed the driver package (webkit2gtk-driver became
+          # webkitgtk-webdriver); take whichever this image has.
+          if apt-cache show webkitgtk-webdriver >/dev/null 2>&1; then driver=webkitgtk-webdriver; else driver=webkit2gtk-driver; fi
+          sudo apt-get install -y --no-install-recommends "$driver" xvfb xauth
+          command -v WebKitWebDriver
+          # the browser the driver starts by default
+          find /usr/lib /usr/libexec -name MiniBrowser 2>/dev/null || true
+      - name: WebKit end-to-end tests against the fixture app
+        run: xvfb-run -a cargo test --test webkit -- --nocapture
+        env:
+          PNEUMATIC_REQUIRE_WEBKIT: "1"
+      - name: No WebKit left running
+        if: always()
+        run: |
+          left=$(pgrep -fc 'MiniBrowser|WebKitWebDriver|WebKitWebProcess' || true)
+          echo "WebKit processes still running: ${left:-0}"
+          [ "${left:-0}" -eq 0 ]
+
+  desktop:
+    name: Desktop app (Blazor Hybrid, WebView2)
+    # Windows runners have the WebView2 runtime; the fixture app needs the .NET 10 SDK
+    runs-on: windows-latest
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build the fixture app
+        run: dotnet build fixtures/blazor-hybrid -c Release
+      - name: Desktop flow (launch, sign in, search, second window, scans, crash, cleanup)
+        run: cargo run --example desktop_flow -- fixtures/blazor-hybrid/bin/Release/net10.0-windows/PneumaticHybridFixture.exe
+
+  monitor:
+    name: pneumatic-monitor (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-latest is Windows Server 2025; 2022 is the oldest Windows Server GitHub
+        # offers (2016 and 2019 need a soak on a VM: docs/monitor.md "Soak test")
+        os: [ubuntu-latest, windows-latest, windows-2022]
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Clippy
+        run: cargo clippy --features monitor,mssql --lib --bins --tests -- -D warnings
+      - name: Tests (no browser)
+        run: cargo test --features monitor,mssql --lib --test monitor --test fuzz_smoke
+      # Ubuntu 23.10 and later block unprivileged user namespaces for programs without an
+      # AppArmor profile. The runner's /usr/bin/chromium has none, so it aborted with "No usable
+      # sandbox". Lift that restriction for this job instead of turning the sandbox off: the
+      # monitor runs with the sandbox on, as it would on a server.
+      - name: Let Chromium use its sandbox (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Example checks against the fixture app, with a real browser
+        shell: bash
+        run: |
+          cargo build --release --features monitor --bin pneumatic-monitor --example fixture_server
+          ./target/release/examples/fixture_server 127.0.0.1:8099 &
+          sleep 1
+          ./target/release/pneumatic-monitor validate examples/monitor/checks.yaml --strict
+          ./target/release/pneumatic-monitor run examples/monitor/checks.yaml --out monitor-report.json
+      # a frozen browser (suspended process) and a page stuck in an endless script must fail
+      # the running call within seconds, not after its timeout
+      - name: Frozen browser and frozen page (real browser)
+        run: cargo test --features monitor,mssql --test frozen_browser -- --nocapture
+      # a short soak: leftovers (browser processes, profile folders) or a killed run fail it
+      # (exit 2); trends need days, so a short soak's WARN (exit 1) is accepted here
+      - name: Short soak (4 runs)
+        shell: bash
+        run: |
+          ./target/release/examples/fixture_server 127.0.0.1:8099 &
+          sleep 1
+          set +e
+          ./target/release/pneumatic-monitor soak examples/monitor/checks.yaml --every 45s --iterations 4 --out soak.csv
+          code=$?
+          set -e
+          cat soak.summary.json
+          [ "$code" -le 1 ]
+      - name: Event Log (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./target/release/pneumatic-monitor run examples/monitor/checks.yaml --event-log all --no-lock --exit-zero | Out-Null
+          # filtered here, not by ProviderName in the hashtable: that is an error while the source is
+          # not registered (`install` does that; without it the events are still written)
+          $e = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } |
+            Where-Object ProviderName -eq 'pneumatic-monitor'
+          $e | Format-List TimeCreated, Id, Level, @{ n = 'Text'; e = { $_.Properties[0].Value } }
+          if (-not ($e | Where-Object { $_.Id -ge 100 -and $_.Id -le 103 })) { throw "no run event in the Application log" }
+      - name: Install command (dry run) and Credential Manager (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ./target/release/pneumatic-monitor install --checks examples/monitor/checks.yaml --dry-run
+          echo "ci-secret" | ./target/release/pneumatic-monitor credential set pneumatic-monitor-ci/test --user ci --stdin
+          ./target/release/pneumatic-monitor credential show pneumatic-monitor-ci/test
+          ./target/release/pneumatic-monitor credential delete pneumatic-monitor-ci/test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: monitor-${{ matrix.os }}
+          path: |
+            monitor-report.json
+            soak.csv
+            soak.summary.json
+
+  # Reading text off the screen (OCR) uses Windows' own engine, so it is tested on Windows only.
+  # The word survey is accuracy alone (seeded screens, no clock in it): the same numbers on any
+  # machine. The page tests and the timing run click words on a moving page, with gates on hit
+  # rate, wrong clicks and find time. ocr-timing.ps1 runs the timing pass, which also checks
+  # that the script itself still works.
+  ocr:
+    name: OCR (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # Windows Server images may come without a language's OCR feature; add English's.
+      # Without one every OCR test would only report itself skipped, so fail here instead.
+      - name: OCR language (en-US)
+        shell: powershell
+        run: |
+          function Get-OcrLanguages {
+            $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
+            @([Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages | ForEach-Object { $_.LanguageTag })
+          }
+          $langs = Get-OcrLanguages
+          if ($langs.Count -eq 0) {
+            Add-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0' | Out-Host
+            $langs = Get-OcrLanguages
+          }
+          if ($langs.Count -eq 0) { throw "no OCR language could be installed on this runner" }
+          "OCR languages: $($langs -join ', ')"
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release --example demo_server
+          cargo build --release -p pneumatic_test --example ocr_shifter
+      - name: Start the demo sites
+        shell: pwsh
+        run: Start-Process -FilePath target/release/examples/demo_server.exe -ArgumentList 127.0.0.1:8098 -WindowStyle Hidden
+      - name: Wait for the demo sites
+        shell: bash
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8098/shifter/ && exit 0
+            sleep 1
+          done
+          echo "demo sites did not start" >&2
+          exit 1
+      - name: Word survey (accuracy, by font)
+        shell: bash
+        run: >
+          ./target/release/examples/ocr_shifter --base-url http://127.0.0.1:8098 --workers 1
+          --grep ocr_word_survey --output test-results/ocr-survey
+          --junit test-results/ocr-survey/junit.xml
+      # one retry: these click a page whose look changes on a timer, on a shared runner
+      - name: Page tests (find and click on a moving page)
+        shell: bash
+        run: >
+          ./target/release/examples/ocr_shifter --base-url http://127.0.0.1:8098 --workers 1
+          --grep-invert 'ocr_word_survey|ocr_before_and_after' --retries 1
+          --output test-results/ocr-pages --junit test-results/ocr-pages/junit.xml
+      - name: Timing before and after (demo-sites/shifter/ocr-timing.ps1)
+        shell: powershell
+        run: .\demo-sites\shifter\ocr-timing.ps1 -Rounds 5 -Port 8120 -Out test-results\ocr-timing
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ocr
+          path: test-results
+
+  # The helper scripts (demo sites, packaging, checks): linted on every push, because nothing
+  # else runs most of them until a person does. PSScriptAnalyzer's unused-variable rule catches
+  # arguments that are built and never passed.
+  scripts:
+    name: Helper scripts (ShellCheck, PSScriptAnalyzer)
+    runs-on: windows-latest
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
+            Install-Module PSScriptAnalyzer -RequiredVersion 1.23.0 -Scope CurrentUser -Force
+          }
+          ./scripts/lint-powershell.ps1
+      - name: ShellCheck
+        shell: bash
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            choco install shellcheck --version 0.10.0 -y --no-progress >/dev/null
+            export PATH="$PATH:/c/ProgramData/chocolatey/bin"
+          fi
+          shellcheck --version | head -2
+          git ls-files -z '*.sh' .githooks | xargs -0 shellcheck -S warning
+
+  # The baseline drill (demo-sites/baseline): the suite recorded on Order desk 1.0, run
+  # unchanged on 1.1 with self-healing, redesign mode, the feature inventory, masked visual
+  # checks and a grid check, then scored against the twelve written-down changes. It fails when
+  # any change goes uncaught, so a change to healing, the inventory or the checks that stops
+  # catching a real release change fails here. Each OS runs its own script, so both stay working.
+  drill:
+    name: Baseline drill (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # Ubuntu 23.10 and later block unprivileged user namespaces for programs without an
+      # AppArmor profile, which stops Chrome's sandbox. Lift that for this job rather than
+      # turning the sandbox off.
+      - name: Let Chrome use its sandbox (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Drill (drill.sh)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: demo-sites/baseline/drill.sh
+      - name: Drill (drill.ps1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\demo-sites\baseline\drill.ps1
+      - name: Score
+        if: always()
+        shell: bash
+        run: |
+          f=target/order-desk-drill/v1.1/drill-report.md
+          if [ -f "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; else echo "no drill report" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: drill-${{ matrix.os }}
+          path: target/order-desk-drill

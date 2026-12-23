@@ -1,0 +1,25 @@
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Server: Kestrel/8.0.1
+X-Powered-By: ASP.NET
+X-AspNet-Version: 4.0.30319
+X-SourceFiles: =?UTF-8?B?QzpcZml4dHVyZVxhcHA=?=
+Referrer-Policy: unsafe-url
+SourceMap: /app.js.map
+Set-Cookie: SessionId=synthetic-session-1; Path=/
+Set-Cookie: tracking=1; SameSite=None; Path=/
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Records</title></head>
+<body>
+<h1>Record REC-0042</h1>
+<p id="name">Example, Alice</p>
+<form id="login" method="get" action="http://app.example.test/login">
+  <input name="user"><input name="password" type="password" autocomplete="on">
+  <input type="hidden" name="ssn" value="123-45-6789">
+  <button>Sign in</button>
+</form>
+<div data-email="alice.example@example.test" onclick="void 0">Contact</div>
+<a href="https://other.example.test/" target="_blank">Help</a>
+<script>localStorage.setItem('auth_token', 'synthetic-token');</script>
+</body></html>

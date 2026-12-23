@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: drag and drop</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .lane { background: #f0f4f8; border-radius: 8px; padding: 8px; min-height: 220px; }
+  .lane.over { outline: 2px dashed #2f80ed; }
+  .lane h2 { font-size: 1em; margin: 4px 4px 8px; }
+  .item { background: #fff; border: 1px solid #d9e2ec; border-radius: 6px; padding: 8px; margin-bottom: 6px; cursor: grab; }
+  #sortable li { cursor: grab; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Drag and drop</strong><a href="/">All demo sites</a> <a href="index.html">Charts</a></header>
+<main>
+  <div class="card">
+    <h1>Task board</h1>
+    <p class="muted">Drag cards between lanes (HTML5 drag and drop). Counts update after each drop.</p>
+    <div class="board">
+      <section class="lane" data-lane="todo" aria-label="To do"><h2>To do (<span class="count">0</span>)</h2>
+        <div class="item" draggable="true" id="card-1">Write test plan</div>
+        <div class="item" draggable="true" id="card-2">Seed the database</div>
+        <div class="item" draggable="true" id="card-3">Check the export</div>
+      </section>
+      <section class="lane" data-lane="doing" aria-label="Doing"><h2>Doing (<span class="count">0</span>)</h2>
+        <div class="item" draggable="true" id="card-4">Review the grid</div>
+      </section>
+      <section class="lane" data-lane="done" aria-label="Done"><h2>Done (<span class="count">0</span>)</h2></section>
+    </div>
+    <p>Last move: <output id="last-move">none</output></p>
+    <h2>Reorder with the mouse (pointer events)</h2>
+    <ol id="sortable">
+      <li data-v="3">Third</li><li data-v="1">First</li><li data-v="2">Second</li>
+    </ol>
+    <p>Order: <output id="order">3,1,2</output></p>
+    <h2>Slider you have to drag</h2>
+    <div id="track" style="position:relative;width:300px;height:36px;background:#d9e2ec;border-radius:18px">
+      <div id="knob" style="position:absolute;left:0;top:0;width:36px;height:36px;border-radius:18px;background:#2f80ed;cursor:grab" aria-label="Slide to confirm" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+    <p id="unlocked" hidden class="ok">Confirmed</p>
+  </div>
+</main>
+<script>
+  const count = () => document.querySelectorAll('.lane').forEach(l => l.querySelector('.count').textContent = l.querySelectorAll('.item').length);
+  let dragged = null;
+  document.querySelectorAll('.item').forEach(i => i.addEventListener('dragstart', e => { dragged = i; e.dataTransfer.setData('text/plain', i.id); }));
+  document.querySelectorAll('.lane').forEach(l => {
+    l.addEventListener('dragover', e => { e.preventDefault(); l.classList.add('over'); });
+    l.addEventListener('dragleave', () => l.classList.remove('over'));
+    l.addEventListener('drop', e => {
+      e.preventDefault(); l.classList.remove('over');
+      const item = dragged || document.getElementById(e.dataTransfer.getData('text/plain'));
+      if (!item) return;
+      l.appendChild(item); dragged = null; count();
+      document.getElementById('last-move').textContent = `${item.textContent} → ${l.getAttribute('aria-label')}`;
+    });
+  });
+  count();
+
+  // pointer-based reorder: press an item, move over another, release
+  const list = document.getElementById('sortable');
+  let moving = null;
+  list.addEventListener('pointerdown', e => { if (e.target.tagName === 'LI') { moving = e.target; e.preventDefault(); } });
+  document.addEventListener('pointermove', e => {
+    if (!moving) return;
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    if (over && over.parentElement === list && over !== moving) {
+      const r = over.getBoundingClientRect();
+      list.insertBefore(moving, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+    }
+  });
+  document.addEventListener('pointerup', () => {
+    if (!moving) return;
+    moving = null;
+    document.getElementById('order').textContent = [...list.children].map(li => li.dataset.v).join(',');
+  });
+
+  // drag-to-confirm slider
+  const knob = document.getElementById('knob'), track = document.getElementById('track');
+  let startX = null;
+  knob.addEventListener('pointerdown', e => { startX = e.clientX - knob.offsetLeft; knob.setPointerCapture(e.pointerId); });
+  knob.addEventListener('pointermove', e => {
+    if (startX === null) return;
+    const max = track.clientWidth - knob.offsetWidth;
+    const left = Math.min(max, Math.max(0, e.clientX - startX));
+    knob.style.left = left + 'px';
+    knob.setAttribute('aria-valuenow', Math.round(left / max * 100));
+  });
+  knob.addEventListener('pointerup', () => {
+    startX = null;
+    const done = Number(knob.getAttribute('aria-valuenow')) >= 95;
+    document.getElementById('unlocked').hidden = !done;
+    if (!done) { knob.style.left = '0px'; knob.setAttribute('aria-valuenow', 0); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "title": "Fixture app permissions",
+  "reference": "admin",
+  "denied_selector": "#denied",
+  "items": [
+    { "name": "Patient chart", "url": "/chart", "allow": ["*"] },
+    { "name": "Census report", "kind": "report", "url": "/reports/census", "allow": ["admin"] },
+    { "name": "Audit trail report", "kind": "report", "url": "/reports/audit-trail", "allow": ["admin"] },
+    { "name": "Downtime settings", "url": "/reports/denied-inline", "allow": ["admin"] },
+    { "name": "User list", "kind": "api", "url": "/api/admin/users", "allow": ["admin"] },
+    { "name": "Audit events", "kind": "api", "url": "/api/admin/audit", "allow": ["admin"] },
+    { "name": "Record export", "kind": "api", "url": "/api/export", "allow": ["admin"] },
+    { "name": "Print chart", "kind": "button", "url": "/chart", "selector": "#print", "allow": ["admin"] },
+    { "name": "Delete record", "kind": "button", "url": "/chart", "selector": "#delete", "allow": ["admin"] },
+    { "name": "Export chart", "kind": "button", "url": "/chart", "selector": "#export", "allow": ["admin"] },
+    { "name": "Sign out", "url": "/logout", "allow": ["*"] }
+  ]
+}

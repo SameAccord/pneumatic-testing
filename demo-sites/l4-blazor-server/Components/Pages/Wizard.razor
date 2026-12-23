@@ -1,0 +1,96 @@
+@page "/wizard"
+@inject DemoSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Level 4: New request</PageTitle>
+
+<div class="card">
+    <h1>New request</h1>
+    <p id="step-label" class="muted">Step @step of 3</p>
+    @if (done is not null)
+    {
+        <p id="done" role="status">Request @done submitted</p>
+        <button id="again" @onclick="Restart">Start another</button>
+    }
+    else if (step == 1)
+    {
+        <label for="req-name">Contact name</label>
+        <input id="req-name" @bind="name" @bind:event="oninput" />
+        <p id="step1-error" class="error">@error</p>
+        <button id="next1" @onclick="Next1">Next</button>
+    }
+    else if (step == 2)
+    {
+        <fieldset>
+            <legend>Service</legend>
+            @foreach (var s in services)
+            {
+                <label><input type="radio" name="service" id="@($"svc-{s.ToLowerInvariant()}")" checked="@(service == s)" @onchange="() => service = s" /> @s</label>
+            }
+        </fieldset>
+        <label for="when">Preferred day</label>
+        <select id="when" @bind="when">
+            <option value="">Choose a day</option>
+            <option>Monday</option>
+            <option>Wednesday</option>
+            <option>Friday</option>
+        </select>
+        <p id="step2-error" class="error">@error</p>
+        <button id="back2" @onclick="() => { step = 1; error = string.Empty; }">Back</button>
+        <button id="next2" @onclick="Next2">Next</button>
+    }
+    else
+    {
+        <dl id="review">
+            <dt>Contact</dt><dd id="review-name">@name</dd>
+            <dt>Service</dt><dd id="review-service">@service</dd>
+            <dt>Day</dt><dd id="review-day">@when</dd>
+        </dl>
+        <button id="back3" @onclick="() => step = 2">Back</button>
+        <button id="submit" @onclick="Submit">Submit</button>
+    }
+</div>
+
+@code {
+    static readonly string[] services = ["Delivery", "Pickup", "Repair"];
+    int step = 1;
+    string name = "";
+    string service = "";
+    string when = "";
+    string error = "";
+    string? done;
+
+    protected override void OnInitialized()
+    {
+        if (Session.User is null)
+            Nav.NavigateTo("");
+    }
+
+    void Next1()
+    {
+        if (string.IsNullOrWhiteSpace(name)) { error = "Enter a contact name"; return; }
+        error = "";
+        step = 2;
+    }
+
+    void Next2()
+    {
+        if (service.Length == 0 || when.Length == 0) { error = "Choose a service and a day"; return; }
+        error = "";
+        step = 3;
+    }
+
+    async Task Submit()
+    {
+        await Task.Delay(300);
+        Session.Requests++;
+        done = $"REQ-{1000 + Session.Requests}";
+    }
+
+    void Restart()
+    {
+        step = 1;
+        name = service = when = error = "";
+        done = null;
+    }
+}

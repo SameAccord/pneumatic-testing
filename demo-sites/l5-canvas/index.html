@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level 5: Canvas sign-in</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  /* fixed size and position so a test can click by coordinates */
+  body { margin: 0; }
+  #app { position: absolute; left: 20px; top: 20px; width: 640px; height: 400px; outline: none; border: 1px solid #9fb3c8; background: #fff; }
+</style>
+</head>
+<body>
+<!-- Every control on this page is drawn on the canvas: there are no DOM buttons or fields to
+     find with a selector. State goes into location.hash and document.title.
+     Layout inside the canvas (CSS pixels from its top-left corner):
+       sign-in: user name field 40,90 300x36; password field 40,160 300x36; Sign in button 40,220 120x40
+       orders:  rows at y = 70 + 36*i (i = 0..7), x 20..620, 36 high; Sign out button 500,20 120x32
+       detail:  Back button 20,340 100x36 -->
+<canvas id="app" width="640" height="400" tabindex="0" aria-label="Demo orders app drawn on a canvas"></canvas>
+<script src="app.js"></script>
+</body>
+</html>

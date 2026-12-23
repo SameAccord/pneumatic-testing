@@ -1,0 +1,81 @@
+# Every file line the script language has, except the two that need a browser (saving a
+# download, and comparing a file with a grid on the page). Each test passes when the line works.
+# Made-up patients only. No browser opens.
+#
+# Run (from the repository folder):
+#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/every-line.pn
+
+Suite: Every file line
+Data discharges: patients-today.xlsx
+
+Test: Reading, then checking values and cells
+  Read "patients-today.xlsx" as {list}
+  Check the spreadsheet {list} has a sheet called Notes
+  Check the spreadsheet {list} has 4 rows
+  Check the spreadsheet {list} is valid
+  Check cell A2 in "patients-today.xlsx" is "Example, Alice"
+  Check cell B1 on the sheet Notes in "patients-today.xlsx" is "Unit clerk (made-up)"
+  Check cell A2 in "patients-today.xlsx" is not "Sample, Bruno"
+  Check Prepared by in the spreadsheet "patients-today.xlsx" is "Unit clerk (made-up)"
+  Check Notes!B1 in the spreadsheet {list} is "Unit clerk (made-up)"
+  Check the spreadsheet {list} contains "Heart failure, worsening"
+  Check the spreadsheet {list} does not contain "Nobody, Real"
+  Check the file "patients-today.xlsx" exists
+  Check the file "out/never-made.docx" does not exist
+
+Test: Changing cells, on the first sheet and a named one
+  Set cell C2 in "patients-today.xlsx" to "03/15/1958" and save it as "out/every/changed.xlsx"
+  Check the file "out/every/changed.xlsx" exists
+  Check cell C2 in "out/every/changed.xlsx" is "03/15/1958"
+  Set cell B1 on the sheet Notes in "out/every/changed.xlsx" to "Charge nurse (made-up)"
+  Check cell B1 on the sheet Notes in "out/every/changed.xlsx" is "Charge nurse (made-up)"
+  Check cell A2 in "out/every/changed.xlsx" is "Example, Alice"
+  Set cell K5 in "out/every/changed.xlsx" to 12.5
+  Check cell K5 in "out/every/changed.xlsx" is 12.5
+
+Test: Replacing words in a Word document
+  Fill the template "census-template.docx" with every row of discharges and save it as "out/every/summary.docx"
+  Replace "Primary care" with "Family doctor" in "out/every/summary.docx" and save it as "out/every/summary-2.docx"
+  Check the file "out/every/summary-2.docx" contains "Family doctor"
+  Check the file "out/every/summary-2.docx" does not contain "Primary care"
+  Replace "Family doctor" with "Primary care" in "out/every/summary-2.docx"
+  Check the file "out/every/summary-2.docx" contains "Primary care"
+
+Test: One letter per row, with names that are not safe in a file name
+  For each patient in discharges
+  Remember "{patient.name} / {patient.mrn}: copy?" as {title}
+  Fill the template "discharge-template.docx" and save it as "out/every/letters/{title}.docx"
+  Check the file "out/every/letters/{title}.docx" has nothing left to fill
+  Check the file "out/every/letters/{title}.docx" contains "{patient.diagnosis}"
+
+Test: Tables saved as every kind of file, and read back
+  Save the table of "patients-today.xlsx" as "out/every/list.csv"
+  Save the table of "patients-today.xlsx" as "out/every/list.md"
+  Save the table of "patients-today.xlsx" as "out/every/list.html"
+  Save the table of "patients-today.xlsx" as "out/every/list.json"
+  Save the table of "patients-today.xlsx" as "out/every/list.docx"
+  Save the second table of "patients-today.xlsx" as "out/every/notes.xlsx"
+  Check the file "out/every/list.csv" has 4 rows
+  Check the Markdown note "out/every/list.md" has 4 rows
+  Check the HTML file "out/every/list.html" has 4 rows
+  Check the JSON file "out/every/list.json" has 4 rows
+  Check the file "out/every/list.docx" has 4 rows
+  Check the JSON file "out/every/list.json" is valid
+  Check the file "out/every/list.csv" contains "Test, Dana"
+  Check the file "out/every/list.md" contains "Heart failure, worsening"
+  Check the file "out/every/list.html" contains "Sample, Bruno"
+  Check the file "out/every/list.docx" contains "Demo, Chandra"
+  Check the file "out/every/notes.xlsx" contains "Prepared by"
+
+Test: PDFs: pages, form fields, values
+  Read "lab-report.pdf" as {lab}
+  Check the PDF {lab} has 1 page
+  Check the PDF {lab} contains "Potassium"
+  Check Patient in the PDF {lab} is not "Sample, Bruno"
+
+Test: Formats that have rules
+  Check the HL7 message "lab-result.hl7" is valid
+  Check the FHIR bundle "patient-bundle.json" is valid
+  Check the C-CDA document "discharge-summary.xml" is valid
+  Check the XML file "unit-orders.xml" is valid
+  Check the JSON file "referral-template.json" is not valid

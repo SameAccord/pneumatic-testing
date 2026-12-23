@@ -1,0 +1,77 @@
+# Every kind of step once, on the ward desk demo: a check that the language works end to end
+# in a real browser. Made-up patients only.
+
+Suite: Ward desk tour
+
+Test: Signing in waits for a user name @tour
+  Go to /ward/
+  Check the title is "Ward desk"
+  Check the address contains /ward/
+  Check the Sign in button is disabled
+  Type "test.doctor" into User name
+  Check User name has the value "test.doctor"
+  Check the Sign in button is enabled
+  Choose Doctor in Role
+  Click Sign in
+  Check the page shows "Signed in as test.doctor (Doctor)"
+  Check the Sign in button is not shown
+
+Test: Opening a chart shows it loading first @tour
+  Log in as nurse
+  Type "Smith, John" into Find patient
+  Click the Search button
+  Click the "Smith, John" link
+  Wait for Loading chart to disappear
+  Check the Record shows exactly "TEST-1001"
+  Remember the text of the Room as {room}
+  Note "Smith, John is in room {room}"
+  Reload the page
+  Check the page shows "Chart: Smith, John"
+  Check the Room shows {room}
+
+Test: Orders show details, help and verification @tour
+  Log in as nurse
+  Open patient Garcia, Maria
+  Go to the Meds tab
+  Hover over the Help button
+  Check the page shows "New orders start as Pending"
+  Double-click the row with "Ondansetron"
+  Check the page shows "Details: Ondansetron 4 mg IV, Verified"
+  Add Tylenol, 500 milligrams
+  Check the Medication orders table has 2 rows
+  Check the row with "Tylenol" does not show "Verified"
+  Take a screenshot called "orders"
+
+Test: A patient can be pinned from the right-click menu @tour
+  Log in as nurse
+  Right-click the "Okafor, Ada" link
+  Check the Patient actions menu is visible
+  Press Escape
+  Check the Patient actions menu is hidden
+  Right-click the "Okafor, Ada" link
+  Click Pin patient
+  Check the page shows "Pinned Okafor, Ada"
+
+Test: A note with an attachment @tour
+  Log in as nurse
+  Open patient Berg, Lars
+  Go to the Notes tab
+  Remember "Bed rails up" as {note}
+  Type "draft" into New note
+  Clear New note
+  Check New note is empty
+  Type {note} into New note
+  Check New note is focused
+  Tick Urgent
+  Untick Urgent
+  Check Urgent is unticked
+  Turn on Urgent
+  Check Urgent is ticked
+  Upload "files/note.txt" to Attachment
+  Check the page shows "Attached: note.txt"
+  Click Save note
+  Check New note is empty
+  Check the Notes list has 1 item
+  Check the Notes list shows "URGENT: Bed rails up"
+  Wait 1 second
+  Check the page does not show "draft"

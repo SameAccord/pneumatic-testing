@@ -1,0 +1,7 @@
+#!/bin/sh
+# Before git records a merge commit (git merge --no-ff into main):
+# formatting and clippy on the merged tree, as CI runs them. clippy builds every target, so
+# a half-finished change that does not compile stops here rather than on main.
+# Enable once per clone: git config core.hooksPath .githooks   (skip once: --no-verify)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec bash scripts/check.sh --quick

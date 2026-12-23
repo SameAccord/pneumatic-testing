@@ -1,0 +1,14 @@
+@{ var r = Records.Find(RecordId); }
+<h1 id="details-title">Record @RecordId</h1>
+@if (r is not null)
+{
+    <dl id="details">
+        <dt>Name</dt><dd class="name">@r.Name</dd>
+        <dt>Date of birth</dt><dd class="dob">@r.Dob</dd>
+        <dt>Amount</dt><dd class="amount">@r.Amount</dd>
+    </dl>
+}
+
+@code {
+    [Parameter] public string RecordId { get; set; } = "";
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: infinite scroll</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  #feed { list-style: none; padding: 0; margin: 0; }
+  #feed li { display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #d9e2ec; }
+  #sentinel { height: 40px; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Infinite scroll</strong><a href="/">All demo sites</a> <a href="index.html">Paged grid</a></header>
+<main>
+  <div class="card">
+    <h1>Order feed</h1>
+    <p class="muted">Loads 50 more orders each time you reach the bottom, up to all 5,000.</p>
+    <p>Loaded: <strong id="loaded">0</strong> of <span id="total">5,000</span></p>
+    <ul id="feed" aria-live="polite"></ul>
+    <div id="sentinel"></div>
+    <p id="end" hidden>You have reached the end.</p>
+  </div>
+</main>
+<script>
+  let page = 0, busy = false, done = false, loaded = 0;
+  const feed = document.getElementById('feed');
+  async function more() {
+    if (busy || done) return;
+    busy = true;
+    const data = await (await fetch(`/api/records?page=${page}&size=50`)).json();
+    for (const r of data.rows) {
+      const li = document.createElement('li');
+      li.dataset.id = r.id;
+      li.innerHTML = '<span></span><span></span>';
+      li.children[0].textContent = `${r.id} · ${r.name}`;
+      li.children[1].textContent = r.amount;
+      feed.appendChild(li);
+    }
+    loaded += data.rows.length;
+    page++;
+    document.getElementById('loaded').textContent = loaded.toLocaleString('en-US');
+    done = loaded >= data.matched;
+    document.getElementById('end').hidden = !done;
+    busy = false;
+    // keep going while the sentinel is still on screen
+    const rect = document.getElementById('sentinel').getBoundingClientRect();
+    if (!done && rect.top < innerHeight) more();
+  }
+  new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) more(); }).observe(document.getElementById('sentinel'));
+</script>
+</body>
+</html>

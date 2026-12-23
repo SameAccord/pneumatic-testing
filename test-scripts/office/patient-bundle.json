@@ -1,0 +1,56 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000101",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "example-alice",
+        "identifier": [{ "type": { "coding": [{ "code": "MR" }] }, "value": "MRN-000101" }],
+        "name": [{ "family": "Example", "given": ["Alice"] }],
+        "gender": "female",
+        "birthDate": "1958-03-14"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000102",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "k",
+        "status": "final",
+        "code": { "text": "Potassium" },
+        "subject": { "reference": "urn:uuid:00000000-0000-4000-8000-000000000101" },
+        "valueQuantity": { "value": 4.1, "unit": "mmol/L" },
+        "referenceRange": [{ "low": { "value": 3.5 }, "high": { "value": 5.1 } }],
+        "effectiveDateTime": "2026-12-21T07:30:00-06:00"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000103",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "glu",
+        "status": "final",
+        "code": { "text": "Glucose" },
+        "subject": { "reference": "urn:uuid:00000000-0000-4000-8000-000000000101" },
+        "valueQuantity": { "value": 162, "unit": "mg/dL" },
+        "interpretation": [{ "text": "High" }],
+        "referenceRange": [{ "low": { "value": 70 }, "high": { "value": 99 } }],
+        "effectiveDateTime": "2026-12-21T07:30:00-06:00"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000104",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "amox",
+        "status": "active",
+        "intent": "order",
+        "subject": { "reference": "urn:uuid:00000000-0000-4000-8000-000000000101" },
+        "medicationCodeableConcept": { "text": "Amoxicillin 875 mg tablet" },
+        "dosageInstruction": [{ "text": "One tablet twice daily for 5 days" }]
+      }
+    }
+  ]
+}

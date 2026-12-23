@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: forms and validation</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .field { margin-bottom: 12px; }
+  .field .error { margin: 4px 0 0; font-size: .9em; }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color: #c0392b; }
+  fieldset { border: 1px solid #d9e2ec; border-radius: 6px; }
+  #done[hidden], #company-field[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Forms</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <h1>Create an account</h1>
+    <p class="muted">The browser checks some fields as you type; the server checks again and can still say no
+      (the user names <code>admin</code>, <code>taken</code> and <code>demo</code> are taken).</p>
+    <div id="error-summary" class="error" role="alert" tabindex="-1" hidden></div>
+    <form id="register" novalidate>
+      <div class="field"><label for="username">User name</label>
+        <input id="username" name="username" autocomplete="username" required minlength="3" aria-describedby="username-error">
+        <p id="username-error" class="error" hidden></p></div>
+      <div class="field"><label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p id="email-error" class="error" hidden></p></div>
+      <div class="field"><label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-hint password-error">
+        <p id="password-hint" class="muted">10 or more characters with a number. Strength: <span id="strength">none</span></p>
+        <p id="password-error" class="error" hidden></p></div>
+      <div class="field"><label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" aria-describedby="confirm-error">
+        <p id="confirm-error" class="error" hidden></p></div>
+      <div class="field"><label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="(555) 010-1234" aria-describedby="phone-error">
+        <p id="phone-error" class="error" hidden></p></div>
+      <div class="field"><label for="born">Date of birth (optional)</label>
+        <input id="born" name="born" type="date" max="2026-12-31"></div>
+      <div class="field"><label for="country">Country</label>
+        <select id="country" name="country"><option value="">Choose…</option><option>United States</option><option>Canada</option><option>Germany</option><option>Japan</option></select></div>
+      <fieldset class="field"><legend>Account type</legend>
+        <label><input type="radio" name="kind" value="personal" checked> Personal</label>
+        <label><input type="radio" name="kind" value="business"> Business</label></fieldset>
+      <div class="field" id="company-field" hidden><label for="company">Company name</label>
+        <input id="company" name="company" aria-describedby="company-error">
+        <p id="company-error" class="error" hidden></p></div>
+      <div class="field"><label for="bio">About you</label>
+        <textarea id="bio" name="bio" maxlength="140" rows="3"></textarea>
+        <p class="muted"><span id="bio-left">140</span> characters left</p></div>
+      <div class="field"><label><input type="checkbox" id="terms" name="terms"> I accept the made-up terms</label>
+        <p id="terms-error" class="error" hidden></p></div>
+      <button type="submit" id="submit">Create account</button>
+      <button type="reset" id="reset">Clear</button>
+    </form>
+    <div id="done" hidden><h2 class="ok">Account created</h2><p>Your user id is <strong id="user-id"></strong>.</p></div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

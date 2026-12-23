@@ -1,0 +1,51 @@
+# Other kinds of files: HL7 messages, FHIR and C-CDA records, Markdown, JSON, XML, HTML and
+# plain text. Made-up patients only. No browser opens.
+#
+# Run (from the repository folder):
+#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/formats.pn
+
+Suite: Other formats
+
+Test: An HL7 lab result becomes a Markdown note
+  Read "lab-result.hl7" as {msg}
+  Check the HL7 message {msg} is valid
+  Check patient name in the HL7 message {msg} is "Example, Alice"
+  Check OBX(4)-5 in the HL7 message {msg} is 162
+  Fill the template "results-note-template.md" with every row of the HL7 message {msg} and save it as "out/Results note - {msg.patient name}.md"
+  Check the Markdown note "out/Results note - {msg.patient name}.md" has 5 rows
+  Check the Markdown note "out/Results note - {msg.patient name}.md" contains "Glucose"
+  Check the Markdown note "out/Results note - {msg.patient name}.md" has nothing left to fill
+
+Test: A FHIR bundle fills a JSON referral
+  Read "patient-bundle.json" as {fhir}
+  Check the FHIR bundle {fhir} is valid
+  Check birth date in the FHIR bundle {fhir} is "1958-03-14"
+  Check mrn in the FHIR bundle {fhir} is "MRN-000101"
+  Check the FHIR bundle {fhir} has 2 rows
+  Remember "false" as {urgent}
+  Fill the template "referral-template.json" and save it as "out/Referral - {fhir.patient name}.json"
+  Check the JSON file "out/Referral - {fhir.patient name}.json" is valid
+  Check patient in the JSON file "out/Referral - {fhir.patient name}.json" is "Example, Alice"
+
+Test: A C-CDA discharge summary's medicines as a spreadsheet
+  Read "discharge-summary.xml" as {cda}
+  Check the C-CDA document {cda} is valid
+  Check patient name in the C-CDA document {cda} is "Example, Alice"
+  Save the table of the C-CDA document {cda} as "out/Medications - {cda.patient name}.csv"
+  Check the file "out/Medications - {cda.patient name}.csv" has 2 rows
+  Check the file "out/Medications - {cda.patient name}.csv" contains "Acetaminophen 650 mg"
+
+Test: An HTML census, an XML order list and plain-text notes
+  Read "census.html" as {census}
+  Check the HTML file {census} has 4 rows
+  Check Charge nurse in the HTML file {census} is "Demo, Riley"
+  Check the XML file "unit-orders.xml" is valid
+  Check the XML file "unit-orders.xml" has 3 rows
+  Save the table of the XML file "unit-orders.xml" as "out/Orders today.md"
+  Check the Markdown note "out/Orders today.md" contains "Echocardiogram"
+  Check Discharges planned in the file "shift-notes.txt" is 4
+
+Test: A shift handoff in Markdown from the discharge list
+  Fill the template "handoff-template.md" with every row of discharges and save it as "out/Shift handoff.md"
+  Check the Markdown note "out/Shift handoff.md" has 4 rows
+  Check the Markdown note "out/Shift handoff.md" contains "Test, Dana"

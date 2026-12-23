@@ -1,0 +1,82 @@
+{
+  "url": "https://app.example.test/statement",
+  "title": "Order statement",
+  "headings": [
+    "Order statement 5 orders"
+  ],
+  "fields": [],
+  "pairs": [
+    {
+      "label": "Account",
+      "value": "ACC-20417"
+    },
+    {
+      "label": "Statement date",
+      "value": "2026-03-31"
+    },
+    {
+      "label": "Balance",
+      "value": "$1,284.7"
+    }
+  ],
+  "tables": [
+    {
+      "name": "orders",
+      "headers": [
+        "Date",
+        "Order",
+        "Customer",
+        "Amount",
+        "Rate",
+        "Phone"
+      ],
+      "rows": [
+        [
+          "03-28-2026",
+          "ORD-1007",
+          "Avery Stone",
+          "$412.50",
+          "7.5%",
+          "(555) 010-0142"
+        ],
+        [
+          "03/15/2026",
+          "ORD-1006",
+          "Blake Rivera",
+          "$12.7",
+          "12.0%",
+          "(555) 010-0177"
+        ],
+        [
+          "3/02/2026",
+          "ORD-1005",
+          "Casey Morgan",
+          "$1,050.00",
+          "3.25%",
+          "(555) 010-0123"
+        ],
+        [
+          "02/03/2026",
+          "ORD-1003",
+          "Emery Chen",
+          "$0640.00",
+          "10.0%",
+          "555-010-0111"
+        ],
+        [
+          "02/20/2026",
+          "ORD-1004",
+          "Drew Patel",
+          "$89.05",
+          "0.5%",
+          "(555) 010-0188"
+        ]
+      ],
+      "rowCount": 5
+    }
+  ],
+  "buttons": [
+    ""
+  ],
+  "links": 1
+}

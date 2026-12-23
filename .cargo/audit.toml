@@ -1,0 +1,13 @@
+# cargo audit (CI job "cargo audit"). Every advisory listed here was looked at and is
+# left in on purpose; each says why. Remove an entry as soon as a fix can be taken.
+[advisories]
+ignore = [
+    # rand 0.7.3: "unsound with a custom logger using rand::rng()". It comes in only through
+    # winauth (Windows integrated sign-in for tiberius, feature mssql), and winauth 0.0.5 is
+    # the newest release, so it can't be bumped here. The bug needs a logger that itself
+    # draws from rand while rand logs; Pneumatic's loggers never call rand.
+    "RUSTSEC-2026-0097",
+    # chrono: marked unmaintained, no replacement named. It comes in through rmcp, schemars
+    # and tiberius, not from Pneumatic's own code, and has no known vulnerability.
+    "RUSTSEC-2026-0543",
+]

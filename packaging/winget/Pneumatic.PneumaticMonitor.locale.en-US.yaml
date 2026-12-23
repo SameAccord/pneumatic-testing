@@ -1,0 +1,30 @@
+## Template: new-manifest.ps1 fills in {{VERSION}}. See packaging/windows/README.md.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: Pneumatic.PneumaticMonitor
+PackageVersion: "{{VERSION}}"
+PackageLocale: en-US
+Publisher: pneumatic contributors
+PublisherUrl: https://github.com/SameAccord/pneumatic-testing
+PublisherSupportUrl: https://github.com/SameAccord/pneumatic-testing/issues
+PackageName: pneumatic-monitor
+PackageUrl: https://github.com/SameAccord/pneumatic-testing
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/SameAccord/pneumatic-testing/blob/main/LICENSE-MIT
+ShortDescription: Synthetic checks for servers (HTTP, TLS, SQL Server, browser), reported to Zabbix.
+Description: |-
+  pneumatic-monitor runs the checks listed in a YAML file once, prints one report and exits with
+  the worst status. A scheduled task runs it every few minutes and sends the report to Zabbix.
+  The installer puts pneumatic-monitor.exe on the PATH and an example checks file in
+  C:\ProgramData\pneumatic-monitor. It does not create the scheduled task: run pneumatic-monitor install
+  afterwards.
+Moniker: pneumatic-monitor
+Tags:
+  - monitoring
+  - synthetic-monitoring
+  - zabbix
+  - sql-server
+  - blazor
+ReleaseNotesUrl: "https://github.com/SameAccord/pneumatic-testing/releases/tag/monitor-v{{VERSION}}"
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

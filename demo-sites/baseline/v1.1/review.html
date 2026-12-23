@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.1: Review order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead"><span class="brand">Order desk</span><span class="note" style="color:#d1f0ec">Version 1.1</span></header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Main">
+    <nav aria-label="Main">
+      <a id="side-orders" href="index.html">Orders</a>
+      <a id="side-new" href="new.html">New order</a>
+      <a id="side-reports" href="reports.html">Reports</a>
+    </nav>
+  </aside>
+  <main>
+  <h1>Review order</h1>
+  <dl>
+    <dt>Client name</dt><dd id="review-customer"></dd>
+    <dt>Item</dt><dd id="review-item"></dd>
+    <dt>Quantity</dt><dd id="review-qty"></dd>
+  </dl>
+  <form id="place-form" action="done.html" method="get">
+    <input type="hidden" name="customer" id="place-customer">
+    <button id="place-order" type="submit">Place order</button>
+    <a href="new.html">Change order</a>
+  </form>
+  </main>
+</div>
+<script>
+  const p = new URLSearchParams(location.search);
+  for (const k of ["customer", "item", "qty"]) document.getElementById("review-" + k).textContent = p.get(k) || "";
+  document.getElementById("place-customer").value = p.get("customer") || "";
+</script>
+</body>
+</html>

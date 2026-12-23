@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.0: Orders</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead">
+  <span class="brand">Order desk</span>
+  <nav aria-label="Main">
+    <a id="nav-orders" href="index.html">Orders</a>
+    <a id="nav-new" href="new.html">New order</a>
+    <a id="nav-reports" href="reports.html">Reports</a>
+  </nav>
+  <span class="note" style="color:#cfd8e3">Version 1.0</span>
+</header>
+<main>
+  <h1>Orders</h1>
+  <section class="summary" data-testid="summary" aria-label="Summary">
+    <div class="tile" id="tile-open"><span>Open orders</span><b>3</b></div>
+    <div class="tile" id="tile-total"><span>Order value</span><b>413.75</b></div>
+    <div class="tile" id="tile-updated"><span>Updated</span><b id="updated">now</b></div>
+  </section>
+  <div class="tools">
+    <label for="search">Search orders</label>
+    <input id="search" name="q" type="search" placeholder="Order or customer">
+    <button id="search-btn" type="button">Search</button>
+    <button id="export" type="button">Export CSV</button>
+  </div>
+  <table id="orders" data-testid="orders">
+    <thead><tr><th>Order</th><th>Customer</th><th>Item</th><th class="num">Qty</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>ORD-1001</td><td>Avery Stone</td><td>Desk lamp</td><td class="num">2</td><td class="num">36.00</td><td><a href="order.html?id=ORD-1001">View</a></td></tr>
+      <tr><td>ORD-1002</td><td>Jordan Lee</td><td>Office chair</td><td class="num">1</td><td class="num">149.00</td><td><a href="order.html?id=ORD-1002">View</a></td></tr>
+      <tr><td>ORD-1003</td><td>Riley Park</td><td>Cable kit</td><td class="num">4</td><td class="num">48.00</td><td><a href="order.html?id=ORD-1003">View</a></td></tr>
+      <tr><td>ORD-1004</td><td>Casey Moore</td><td>Monitor arm</td><td class="num">1</td><td class="num">89.50</td><td><a href="order.html?id=ORD-1004">View</a></td></tr>
+      <tr><td>ORD-1005</td><td>Morgan Diaz</td><td>Notebook pack</td><td class="num">6</td><td class="num">27.00</td><td><a href="order.html?id=ORD-1005">View</a></td></tr>
+      <tr><td>ORD-1006</td><td>Taylor Quinn</td><td>Standing mat</td><td class="num">1</td><td class="num">64.25</td><td><a href="order.html?id=ORD-1006">View</a></td></tr>
+    </tbody>
+  </table>
+  <p id="shown" class="note">6 orders</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

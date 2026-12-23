@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+@inject DemoSession Session
+
+<header class="site">
+    <strong>Level 4: Blazor WebAssembly</strong>
+    @if (Session.User is not null)
+    {
+        <span id="who" class="muted">Signed in as @Session.User</span>
+    }
+</header>
+<main>
+    @Body
+</main>

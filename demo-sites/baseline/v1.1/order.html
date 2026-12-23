@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.1: Order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead"><span class="brand">Order desk</span><span class="note" style="color:#d1f0ec">Version 1.1</span></header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Main">
+    <nav aria-label="Main">
+      <a id="side-orders" href="index.html">Orders</a>
+      <a id="side-new" href="new.html">New order</a>
+      <a id="side-reports" href="reports.html">Reports</a>
+    </nav>
+  </aside>
+  <main>
+  <h1>Order <span id="order-id"></span></h1>
+  <p class="note">Made-up order details.</p>
+  <div class="tools">
+    <button id="print" type="button" onclick="window.print()">Print</button>
+    <button id="duplicate" type="button">Duplicate order</button>
+    <a class="button" id="back" href="index.html">Back to orders</a>
+  </div>
+  <p id="duplicated" class="note" hidden>Copied as a new draft.</p>
+  </main>
+</div>
+<script>
+  document.getElementById("order-id").textContent = new URLSearchParams(location.search).get("id") || "ORD-1001";
+  document.getElementById("duplicate").onclick = () => document.getElementById("duplicated").hidden = false;
+</script>
+</body>
+</html>

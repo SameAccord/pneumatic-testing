@@ -1,0 +1,41 @@
+# Medication orders on the ward desk demo. Made-up patients and orders only.
+# Run: pneumatic-script test-scripts/ward --base-url http://127.0.0.1:8098
+
+Suite: Ward desk medications
+
+Test: A new medication order starts as pending @smoke
+  Covers: WARD-MEDS-1
+  Log in as nurse
+  Open patient Smith, John
+  Add Tylenol, 500 milligrams
+  Check the row with "Tylenol" shows "Pending"
+  Check the page shows "Order added: Tylenol 500 mg"
+  Check the Medication orders table has 1 row
+
+Test: An order needs a medication name
+  Log in as nurse
+  Open patient Smith, John
+  Go to the Meds tab
+  Type 500 into Dose
+  Click Add order
+  Check the page shows "Enter a medication"
+  Check the page does not show "Order added"
+
+Test: A pharmacist verifies a pending order @smoke
+  Covers: WARD-MEDS-2
+  Log in as nurse
+  Open patient Okafor, Ada
+  Add Ibuprofen, 200 milligrams
+  Click Sign out
+  Log in as pharmacist
+  Open patient Okafor, Ada
+  Go to the Meds tab
+  Click Verify in the row with "Ibuprofen"
+  Check the row with "Ibuprofen" shows "Verified"
+
+Test: A nurse is not offered Verify
+  Log in as nurse
+  Open patient Garcia, Maria
+  Add Heparin, 5000 micrograms
+  Check the row with "Heparin" shows "Pending"
+  Check the Verify button is not shown

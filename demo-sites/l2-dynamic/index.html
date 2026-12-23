@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level 2: Dynamic page</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  #modal { position: fixed; inset: 0; background: rgba(16, 42, 67, .5); display: none; align-items: center; justify-content: center; }
+  #modal.open { display: flex; }
+  #modal .card { width: 360px; }
+  #toast { position: fixed; right: 20px; bottom: 20px; background: #102a43; color: #fff; padding: 10px 14px; border-radius: 6px; opacity: 0; transition: opacity .3s; }
+  #toast.show { opacity: 1; }
+  .tabs button { background: #d9e2ec; color: #243b53; }
+  .tabs button[aria-selected="true"] { background: #334e68; color: #fff; }
+  iframe { width: 100%; height: 140px; border: 1px solid #d9e2ec; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Level 2</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <h1>Orders (loaded after the page)</h1>
+    <p id="status" role="status">Loading orders...</p>
+    <table id="orders" hidden>
+      <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p><button id="more" disabled>Load more</button> <span id="count" class="muted"></span></p>
+  </div>
+
+  <div class="card">
+    <h2>Tabs</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-notes" aria-selected="true" aria-controls="panel-notes">Notes</button>
+      <button role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history">History</button>
+    </div>
+    <div id="panel-notes" role="tabpanel">No notes yet.</div>
+    <div id="panel-history" role="tabpanel" hidden>Created by the demo seed script.</div>
+  </div>
+
+  <div class="card">
+    <h2>A widget inside shadow DOM</h2>
+    <demo-counter id="counter"></demo-counter>
+  </div>
+
+  <div class="card">
+    <h2>An iframe</h2>
+    <iframe id="frame" title="Coupon" src="frame.html"></iframe>
+    <p>Applied coupon: <span id="coupon">none</span></p>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="card">
+    <h2 id="modal-title">Order</h2>
+    <p id="modal-body"></p>
+    <label for="note">Add a note</label>
+    <input id="note">
+    <p><button id="save-note">Save note</button> <button id="close-modal">Close</button></p>
+  </div>
+</div>
+<div id="toast" role="alert"></div>
+<script src="app.js"></script>
+</body>
+</html>

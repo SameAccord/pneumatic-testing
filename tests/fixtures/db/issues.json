@@ -1,0 +1,63 @@
+{
+  "allow_procs": [
+    "dbo.usp_Census", "dbo.usp_Slow", "dbo.usp_Fails", "dbo.usp_ReturnsStatus",
+    "dbo.usp_RollsBackItself"
+  ],
+  "defaults": { "timeout": "20s", "lock_timeout": "2s" },
+  "checks": [
+    {
+      "kind": "proc", "name": "timeout", "proc": "dbo.usp_Slow", "timeout": "1s"
+    },
+    {
+      "kind": "proc", "name": "too slow", "proc": "dbo.usp_Slow", "max_time": "1s"
+    },
+    {
+      "kind": "proc", "name": "sql error", "proc": "dbo.usp_Fails"
+    },
+    {
+      "kind": "proc", "name": "wrong return status", "proc": "dbo.usp_ReturnsStatus",
+      "return_status": 0
+    },
+    {
+      "kind": "proc", "name": "breaks the rollback transaction", "proc": "dbo.usp_RollsBackItself"
+    },
+    {
+      "kind": "proc", "name": "missing column", "proc": "dbo.usp_Census", "params": { "Unit": "ICU" },
+      "result_sets": [ { "columns": ["PatientId", "MRN"] } ]
+    },
+    {
+      "kind": "proc", "name": "wrong type", "proc": "dbo.usp_Census", "params": { "Unit": "ICU" },
+      "result_sets": [ { "columns": ["PatientId:string"] } ]
+    },
+    {
+      "kind": "proc", "name": "no rows", "proc": "dbo.usp_Census", "params": { "Unit": "NONE" },
+      "result_sets": [ { "min_rows": 1 } ]
+    },
+    {
+      "kind": "proc", "name": "nulls", "proc": "dbo.usp_Census", "params": { "Unit": "ICU" },
+      "result_sets": [ { "not_null": ["Name"] } ]
+    },
+    {
+      "kind": "query", "name": "row count", "sql": "SELECT COUNT(*) AS n FROM dbo.Patients",
+      "result": { "rows": 2 }
+    },
+    {
+      "kind": "freshness", "name": "stale",
+      "sql": "SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'FAILED'", "max_age": "1h"
+    },
+    {
+      "kind": "freshness", "name": "never recorded",
+      "sql": "SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'NEVER'", "max_age": "1h"
+    },
+    {
+      "kind": "compare", "name": "count differs",
+      "left": { "sql": "SELECT COUNT(*) FROM dbo.Patients" },
+      "right": { "sql": "SELECT COUNT(*) FROM dbo.PatientsCopy" }
+    },
+    {
+      "kind": "compare", "name": "text differs",
+      "left": { "sql": "SELECT Name FROM dbo.Patients WHERE PatientId = 3" },
+      "right": { "sql": "SELECT Name FROM dbo.PatientsCopy WHERE PatientId = 3" }
+    }
+  ]
+}

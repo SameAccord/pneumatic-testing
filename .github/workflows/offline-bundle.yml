@@ -1,0 +1,80 @@
+name: Offline bundle
+
+# Builds the zip for machines with no internet access (packaging/windows/offline-bundle.ps1):
+# the seven binaries, docs, licences, CycloneDX SBOMs, install.ps1 and SHA-256 checksums, plus
+# a source zip with every crate vendored so it builds offline. Run by hand (Actions > Offline
+# bundle > Run workflow); the zips are attached to the run as an artifact.
+#
+# Signing: the executables are signed with sign.ps1 when the SIGN_PFX_BASE64 and
+# SIGN_PFX_PASSWORD secrets exist; otherwise the run warns that they are not signed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Also build the source bundle (cargo vendor)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  bundle:
+    name: Offline bundle (Windows x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # This repository uses SHA-256 object names; actions/checkout cannot clone it.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - name: Install cargo-cyclonedx
+        run: cargo install cargo-cyclonedx --version 0.5.10 --locked
+      - name: Build the bundle
+        env:
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          # a hashtable: an array would pass '-Source' as the value of -Version
+          $extra = @{}
+          if ($env:SOURCE -eq 'true') { $extra.Source = $true }
+          packaging\windows\offline-bundle.ps1 -OutDir dist -Sign @extra
+          $want = @('*-windows-x64-offline.zip') + $(if ($extra.Source) { '*-source-offline.zip' })
+          foreach ($w in $want) {
+            if (-not (Test-Path "dist\pneumatic-$w")) { throw "dist\pneumatic-$w was not written" }
+          }
+      - name: Install it (no network needed) and run pneumatic-doctor
+        run: |
+          $zip = Get-ChildItem dist\*-windows-x64-offline.zip | Select-Object -First 1
+          # the zip holds the bundle's files at its root
+          Expand-Archive $zip.FullName unpacked
+          & .\unpacked\install.ps1 -Destination "$env:RUNNER_TEMP\pneumatic" -NoPath
+          & "$env:RUNNER_TEMP\pneumatic\bin\pneumatic-doctor.exe" --browser msedge --out "$env:RUNNER_TEMP\doctor"
+          if ($LASTEXITCODE -ne 0) { throw "pneumatic-doctor failed ($LASTEXITCODE)" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pneumatic-offline-bundle
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

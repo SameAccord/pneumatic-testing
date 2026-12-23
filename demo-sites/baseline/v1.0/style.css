@@ -1,0 +1,17 @@
+/* Order desk 1.0 */
+body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f7f7f2; color: #222; }
+.masthead { background: #1f3a5f; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
+.masthead .brand { font-size: 20px; font-weight: bold; }
+.masthead nav a { color: #fff; margin-right: 16px; text-decoration: underline; }
+main { padding: 20px 24px; max-width: 980px; }
+.summary { display: flex; gap: 12px; margin-bottom: 16px; }
+.summary .tile { background: #fff; border: 1px solid #ccc; padding: 10px 14px; min-width: 160px; }
+.summary .tile b { display: block; font-size: 22px; }
+.tools { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+button, .button { background: #1f3a5f; color: #fff; border: 0; padding: 6px 12px; font: inherit; cursor: pointer; text-decoration: none; }
+input, select { padding: 5px; font: inherit; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+td.num, th.num { text-align: right; }
+.form-row { margin-bottom: 10px; } .form-row label { display: block; font-weight: bold; }
+.note { color: #666; font-size: 14px; }

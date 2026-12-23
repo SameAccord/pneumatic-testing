@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: keyboard and accessibility</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .skip { position: absolute; left: -9999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
+  :focus-visible { outline: 3px solid #f2994a; outline-offset: 2px; }
+  [role=menu] { list-style: none; padding: 4px; border: 1px solid #d9e2ec; display: inline-block; }
+  [role=menuitem] { padding: 4px 10px; } [role=menuitem]:focus { background: #d9e2ec; }
+  .overlay.open { display: flex; }
+  /* a known problem, left on purpose for the accessibility checks */
+  .low-contrast { color: #b8c2cc; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<header class="site"><strong>Keyboard and accessibility</strong><a href="index.html">Back</a></header>
+<main id="main" tabindex="-1">
+  <div class="card">
+    <h1>Keyboard and accessibility</h1>
+    <h2>Menu with arrow keys</h2>
+    <ul role="menu" id="menu" aria-label="Order actions">
+      <li role="menuitem" tabindex="0">Open</li>
+      <li role="menuitem" tabindex="-1">Copy</li>
+      <li role="menuitem" tabindex="-1">Archive</li>
+      <li role="menuitem" tabindex="-1">Delete</li>
+    </ul>
+    <p>Chosen action: <output id="action">none</output></p>
+    <h2>Focus trap</h2>
+    <button id="open-trap">Open settings</button>
+    <h2>Live region</h2>
+    <button id="save">Save</button>
+    <p id="live" aria-live="polite"></p>
+    <h2>Shortcut</h2>
+    <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>/</kbd>) to focus search.</p>
+    <label for="q">Search</label> <input id="q" type="search">
+    <h2>Problems left on purpose</h2>
+    <p class="muted">The accessibility checks should flag these.</p>
+    <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27%3E%3Crect width=%2740%27 height=%2740%27 fill=%27%232f80ed%27/%3E%3C/svg%3E" id="no-alt" width="40" height="40">
+    <button id="icon-only">✕</button>
+    <p class="low-contrast" id="low-contrast">This text is too faint to read easily.</p>
+    <input id="no-label" placeholder="No label">
+  </div>
+</main>
+<div class="overlay" id="trap" role="dialog" aria-modal="true" aria-labelledby="trap-title">
+  <div class="card">
+    <h2 id="trap-title">Settings</h2>
+    <label><input type="checkbox" id="dark"> Dark mode</label>
+    <div class="row" style="margin-top:12px"><button id="trap-save">Save</button><button id="trap-close">Close</button></div>
+  </div>
+</div>
+<script>
+  const $ = s => document.querySelector(s);
+  const items = [...document.querySelectorAll('[role=menuitem]')];
+  items.forEach((it, i) => it.addEventListener('keydown', e => {
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (move) { e.preventDefault(); const n = items[(i + move + items.length) % items.length]; items.forEach(x => x.tabIndex = -1); n.tabIndex = 0; n.focus(); }
+    if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+    if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#action').textContent = it.textContent; }
+  }));
+  items.forEach(it => it.onclick = () => $('#action').textContent = it.textContent);
+
+  let before = null;
+  const trap = $('#trap');
+  const focusables = () => [...trap.querySelectorAll('input, button')];
+  $('#open-trap').onclick = () => { before = document.activeElement; trap.classList.add('open'); focusables()[0].focus(); };
+  const close = () => { trap.classList.remove('open'); before && before.focus(); };
+  $('#trap-close').onclick = close;
+  $('#trap-save').onclick = () => { $('#live').textContent = 'Settings saved'; close(); };
+  trap.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return close();
+    if (e.key !== 'Tab') return;
+    const f = focusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('#save').onclick = () => { $('#live').textContent = ''; setTimeout(() => $('#live').textContent = 'Saved at 10:00', 50); };
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && document.activeElement.tagName !== 'INPUT')) { e.preventDefault(); $('#q').focus(); }
+  });
+</script>
+</body>
+</html>

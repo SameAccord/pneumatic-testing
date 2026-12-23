@@ -1,0 +1,224 @@
+zabbix_export:
+  version: '6.0'
+  groups:
+    - uuid: 93c718f1ad0f4f85ac6028ce373d3fa4
+      name: Templates/Applications
+  templates:
+    - uuid: ffa3a588b2ed43768cd4c0d4b4ef85b2
+      template: pneumatic-monitor
+      name: pneumatic-monitor synthetic checks
+      description: |
+        Results of pneumatic-monitor runs on this host (pneumatic project, docs/monitor.md).
+        pneumatic-monitor sends its whole JSON report to the trapper item pneumatic.monitor.json
+        (pneumatic-monitor run checks.yaml --zabbix-server <server> --zabbix-host <this host's name>).
+        Every other item is derived from that report; checks are discovered automatically.
+        See docs/monitor.md.
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 754e2919546749fbb1d05b22e01d4ee3
+          name: 'pneumatic-monitor: report'
+          type: TRAP
+          key: pneumatic.monitor.json
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          allowed_hosts: '{$PNEUMATIC.ALLOWED_HOSTS}'
+          description: The JSON report of the last pneumatic-monitor run (sent by pneumatic-monitor with --zabbix-server).
+          tags:
+            - tag: component
+              value: pneumatic-monitor
+          triggers:
+            - uuid: 006659526ceb49908170312c539ffa65
+              expression: 'nodata(/pneumatic-monitor/pneumatic.monitor.json,{$PNEUMATIC.NODATA})=1'
+              name: 'pneumatic-monitor: no report for {$PNEUMATIC.NODATA}'
+              priority: AVERAGE
+              description: pneumatic-monitor has not sent a report. Check the scheduled task on this host and that its --zabbix-host matches this host's name in Zabbix.
+        - uuid: 7201cfb644af4e15ba3a1cd1a55fc7b1
+          name: 'pneumatic-monitor: overall status'
+          type: DEPENDENT
+          key: pneumatic.monitor.status
+          delay: '0'
+          history: 31d
+          value_type: UNSIGNED
+          description: 'Worst status of the run: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN.'
+          valuemap:
+            name: pneumatic-monitor status
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.status
+          master_item:
+            key: pneumatic.monitor.json
+          tags:
+            - tag: component
+              value: pneumatic-monitor
+          triggers:
+            - uuid: 8a48718fb6c042df805c20413c0d00ae
+              expression: 'last(/pneumatic-monitor/pneumatic.monitor.status)=3'
+              name: 'pneumatic-monitor: a check could not run (UNKNOWN)'
+              priority: AVERAGE
+              description: 'A check, or the whole run, could not complete: a missing environment variable, a bad checks file, the run time limit, or the previous run still going. The report item has the message.'
+        - uuid: b93bc88cd4624ec39347f74cc0f97c98
+          name: 'pneumatic-monitor: run duration'
+          type: DEPENDENT
+          key: pneumatic.monitor.duration
+          delay: '0'
+          history: 31d
+          value_type: FLOAT
+          units: s
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.duration_ms
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+          master_item:
+            key: pneumatic.monitor.json
+          tags:
+            - tag: component
+              value: pneumatic-monitor
+      discovery_rules:
+        - uuid: c070ca2311ea4ffc9d2da7c730b6d1d4
+          name: pneumatic-monitor checks
+          type: DEPENDENT
+          key: pneumatic.monitor.checks
+          delay: '0'
+          lifetime: 7d
+          description: One set of items per check in the report.
+          filter:
+            conditions:
+              - macro: '{#KIND}'
+                value: ^run$
+                operator: NOT_MATCHES_REGEX
+                formulaid: A
+          item_prototypes:
+            - uuid: 0ff1e5b53ff446c89dc1d877cb66c7ea
+              name: 'pneumatic-monitor {#CHECK}: status'
+              type: DEPENDENT
+              key: 'pneumatic.monitor.check.status[{#CHECK}]'
+              delay: '0'
+              history: 31d
+              value_type: UNSIGNED
+              description: '{#KIND} check. 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN.'
+              valuemap:
+                name: pneumatic-monitor status
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.checks[?(@.name==''{#CHECK}'')].status.first()'
+              master_item:
+                key: pneumatic.monitor.json
+              tags:
+                - tag: check
+                  value: '{#CHECK}'
+                - tag: component
+                  value: pneumatic-monitor
+              trigger_prototypes:
+                - uuid: 6c9d888500364f0ab2adab1bc4e8f2bb
+                  expression: 'last(/pneumatic-monitor/pneumatic.monitor.check.status[{#CHECK}])=2'
+                  name: 'pneumatic-monitor: {#CHECK} is CRITICAL'
+                  priority: HIGH
+                  description: 'See the check''s message item for what failed.'
+                - uuid: 0810a4708129441d9d660eef7ee8a8f1
+                  expression: 'last(/pneumatic-monitor/pneumatic.monitor.check.status[{#CHECK}])=1'
+                  name: 'pneumatic-monitor: {#CHECK} is WARNING'
+                  priority: WARNING
+                  description: 'See the check''s message item for what is wrong.'
+                - uuid: 20ead6bd670644a69a10b0d6dbe84d06
+                  expression: 'last(/pneumatic-monitor/pneumatic.monitor.check.status[{#CHECK}])=3'
+                  name: 'pneumatic-monitor: {#CHECK} could not run'
+                  priority: AVERAGE
+            - uuid: 51ddf580380d479f835c07d7fe9654e5
+              name: 'pneumatic-monitor {#CHECK}: duration'
+              type: DEPENDENT
+              key: 'pneumatic.monitor.check.duration[{#CHECK}]'
+              delay: '0'
+              history: 31d
+              value_type: FLOAT
+              units: s
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.checks[?(@.name==''{#CHECK}'')].duration_ms.first()'
+                - type: MULTIPLIER
+                  parameters:
+                    - '0.001'
+              master_item:
+                key: pneumatic.monitor.json
+              tags:
+                - tag: check
+                  value: '{#CHECK}'
+                - tag: component
+                  value: pneumatic-monitor
+            - uuid: 1ce452cd1ca44fab9826082aa54b3bc2
+              name: 'pneumatic-monitor {#CHECK}: value'
+              type: DEPENDENT
+              key: 'pneumatic.monitor.check.value[{#CHECK}]'
+              delay: '0'
+              history: 31d
+              value_type: FLOAT
+              description: 'The number worth graphing, for database checks: age of the newest data in seconds (sql_freshness), rows in the first result set (sql_proc), right minus left (sql_compare). Other checks send none.'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.checks[?(@.name==''{#CHECK}'')].details.value.first()'
+                  error_handler: DISCARD_VALUE
+              master_item:
+                key: pneumatic.monitor.json
+              tags:
+                - tag: check
+                  value: '{#CHECK}'
+                - tag: component
+                  value: pneumatic-monitor
+            - uuid: b9351f4835d04945862791981e65aeb4
+              name: 'pneumatic-monitor {#CHECK}: message'
+              type: DEPENDENT
+              key: 'pneumatic.monitor.check.message[{#CHECK}]'
+              delay: '0'
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: What the check found (masked; no secrets or personal data).
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.checks[?(@.name==''{#CHECK}'')].message.first()'
+              master_item:
+                key: pneumatic.monitor.json
+              tags:
+                - tag: check
+                  value: '{#CHECK}'
+                - tag: component
+                  value: pneumatic-monitor
+          master_item:
+            key: pneumatic.monitor.json
+          lld_macro_paths:
+            - lld_macro: '{#CHECK}'
+              path: $.name
+            - lld_macro: '{#KIND}'
+              path: $.kind
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.checks
+      macros:
+        - macro: '{$PNEUMATIC.ALLOWED_HOSTS}'
+          description: 'Addresses that may send reports (comma separated; IPs, CIDR ranges or DNS names). Set it on each host to that server''s address. Empty: anyone who reaches the Zabbix server can send a false "all is well".'
+        - macro: '{$PNEUMATIC.NODATA}'
+          value: 30m
+          description: Raise a problem when no report arrives for this long (set it to a few times the run interval).
+      valuemaps:
+        - uuid: 2f0c7e4a9b1d4e6f8a3c5b7d9e1f2a4c
+          name: pneumatic-monitor status
+          mappings:
+            - value: '0'
+              newvalue: OK
+            - value: '1'
+              newvalue: WARNING
+            - value: '2'
+              newvalue: CRITICAL
+            - value: '3'
+              newvalue: UNKNOWN

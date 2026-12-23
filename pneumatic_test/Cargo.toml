@@ -1,0 +1,52 @@
+[package]
+name = "pneumatic_test"
+version = "0.1.0"
+edition = "2024"
+description = "A Playwright Test-style runner for pneumatic: parallel workers, retries, timeouts, tags, traces and screenshots on failure, security scans with a severity gate, HTML and JUnit reports."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[features]
+# plain-English scripts: a click that finds no element tries the words on screen (Windows OCR)
+ocr = ["pneumatic/ocr"]
+# SQL Server steps (TestContext::sql_query and friends)
+mssql = ["pneumatic/mssql"]
+
+[dependencies]
+# office and pdf: Word, Excel, CSV and PDF lines of scripts (src/script/office.rs)
+pneumatic = { path = "..", default-features = false, features = ["mail", "office", "pdf"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util", "fs"] }
+anyhow = "1"
+# --health-url (src/breaker.rs); the same build the main crate uses for its HTTP calls
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# pneumatic.toml (src/configfile.rs)
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
+# plain-English scripts: `Go to /path` against a file's `Site:` (src/script/page.rs)
+url = "2.5"
+
+[dev-dependencies]
+# the demo flows read a downloaded PDF (examples/demo_pages.rs) and the screen (ocr_shifter.rs)
+pneumatic = { path = "..", default-features = false, features = ["pdf", "ocr"] }
+
+[[test]]
+name = "runner"
+harness = false
+
+[[test]]
+name = "steps"
+harness = false
+
+[[bin]]
+name = "pneumatic-flake-gate"
+path = "src/bin/pneumatic_flake_gate.rs"
+
+[[bin]]
+name = "pneumatic-script"
+path = "src/bin/pneumatic_script.rs"
+
+[[bin]]
+name = "pneumatic-merge-reports"
+path = "src/bin/pneumatic_merge_reports.rs"

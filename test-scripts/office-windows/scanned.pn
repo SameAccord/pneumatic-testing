@@ -1,0 +1,18 @@
+# A scanned lab report (a picture of a page, no text in the PDF), read by OCR. OCR uses the
+# engine built into Windows, so this runs on Windows only. Made-up results only.
+#
+# Run (from the repository folder, on Windows):
+#   cargo run --release -p pneumatic_test --bin pneumatic-script -- test-scripts/office-windows
+
+Suite: Scanned files
+
+Test: A scanned lab report fills a letter
+  Read "scanned-lab-report.pdf" as {scan}
+  Check the PDF {scan} has 1 page
+  Check the PDF {scan} contains "Potassium"
+  Check Patient in the PDF {scan} is "Example, Alice"
+  Check MRN in the PDF {scan} is "MRN-000101"
+  Check the PDF {scan} contains "162"
+  Fill the template "scan-note-template.md" and save it as "out/Scanned results - {scan.patient}.md"
+  Check the Markdown note "out/Scanned results - {scan.patient}.md" contains "MRN-000101"
+  Check the Markdown note "out/Scanned results - {scan.patient}.md" has nothing left to fill

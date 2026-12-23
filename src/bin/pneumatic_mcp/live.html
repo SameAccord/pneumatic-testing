@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pneumatic live</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --ink: #1f1f1d; --dim: #6b6a66; --line: #e3e2de;
+    --accent: #2f6fde; --ok: #1f8a4c; --bad: #c4382f; --warn: #b7791f; --chip: #efeeea;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1c1b; --panel: #252524; --ink: #ecebe7; --dim: #9b9a95; --line: #383835;
+      --accent: #6c9cf0; --ok: #4fbf7f; --bad: #ef6f66; --warn: #e0a84a; --chip: #30302e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header .brand { font-weight: 600; margin-right: 6px; }
+  input[type=text] { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+  #url { flex: 1 1 280px; }
+  button { font: inherit; color: inherit; background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #now { display: flex; gap: 8px; align-items: center; min-height: 22px; color: var(--dim); }
+  #keys { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; pointer-events: none; }
+  #screen.typing { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  #screen { position: relative; outline: none; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); align-self: flex-start; max-width: 100%; }
+  #screen:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  #screen img { display: block; max-width: 100%; height: auto; border-radius: 6px; user-select: none; -webkit-user-drag: none; }
+  #screen.drive img { cursor: default; }
+  #screen.check img { cursor: crosshair; }
+  #screen.watch img { cursor: not-allowed; }
+  #empty { padding: 60px 40px; color: var(--dim); text-align: center; max-width: 560px; }
+  #busy { position: absolute; top: 8px; right: 8px; background: var(--warn); color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 11px; display: none; }
+  .pop { position: absolute; z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 4px; min-width: 180px; max-height: 300px; overflow: auto; }
+  .pop button { display: block; width: 100%; text-align: left; border: 0; background: transparent; }
+  .pop button:hover { background: var(--chip); }
+  .ping { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; animation: ping .5s ease-out forwards; }
+  @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  aside { width: 360px; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  aside section { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  aside section.grow { flex: 1; overflow: auto; min-height: 0; }
+  aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 6px; font-weight: 600; display: flex; justify-content: space-between; }
+  #steps { margin: 0; padding-left: 22px; max-height: 32vh; overflow: auto; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11.5px; }
+  #steps li { padding: 1px 0; word-break: break-all; }
+  .saverow { display: flex; gap: 6px; margin-top: 8px; }
+  .saverow input { flex: 1; }
+  .row { display: grid; grid-template-columns: 54px auto 1fr; gap: 6px; padding: 3px 0; align-items: baseline; border-bottom: 1px dashed var(--line); }
+  .row .t { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 11px; }
+  .row .what { word-break: break-word; }
+  .row .what .err { color: var(--bad); display: block; font-size: 11px; }
+  .chip { display: inline-block; border-radius: 10px; padding: 0 7px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .state-running::before { content: "● "; color: var(--warn); }
+  .state-ok::before { content: "✓ "; color: var(--ok); }
+  .state-failed::before { content: "✕ "; color: var(--bad); }
+  #agents { display: flex; flex-direction: column; gap: 4px; }
+  #agents .a { display: flex; gap: 8px; align-items: baseline; }
+  #agents .a .last { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #toast { position: fixed; bottom: 14px; left: 14px; max-width: 60vw; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px 12px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: pre-wrap; }
+  #toast.show { opacity: .95; }
+  #toast.bad { background: var(--bad); color: #fff; }
+  .hint { color: var(--dim); font-size: 12px; }
+  kbd { font: 11px ui-monospace, Consolas, monospace; background: var(--chip); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Pneumatic live</span>
+  <button id="back" title="Back">◀</button>
+  <input id="url" type="text" placeholder="Address to open, e.g. localhost:5000" spellcheck="false">
+  <button id="go">Open</button>
+  <span class="seg" id="mode">
+    <button data-m="drive" class="on" title="Your clicks and typing reach the page and are recorded">Drive</button>
+    <button data-m="check" title="Click something to add a check: its text, or that it is visible">Add check</button>
+    <button data-m="watch" title="Only watch">Watch</button>
+  </span>
+</header>
+<main>
+  <div id="stage">
+    <div id="now"></div>
+    <div id="screen" class="drive">
+      <div id="empty">No browser is open yet. Type an address above and press Open, or wait for an agent to open one.</div>
+      <img id="img" alt="" hidden>
+      <textarea id="keys" aria-label="Keyboard for the page" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <span id="busy">agent acting</span>
+    </div>
+    <div class="hint">Click the picture to give it the keyboard. In <b>Drive</b> your clicks, typing (<kbd>Enter</kbd>, <kbd>Tab</kbd>, <kbd>Esc</kbd>, arrows) and scrolling reach the page. Each click and field becomes a test step. In <b>Add check</b>, click an element to assert its text.</div>
+  </div>
+  <aside>
+    <section>
+      <h2>Agents</h2>
+      <div id="agents"><span class="hint">No calls yet.</span></div>
+    </section>
+    <section>
+      <h2><span>Recorded steps</span><span id="count"></span></h2>
+      <ol id="steps"></ol>
+      <div class="saverow">
+        <input id="name" type="text" placeholder="test name, e.g. search finds a patient" spellcheck="false">
+        <button id="save" class="primary">Save as test</button>
+      </div>
+      <div class="saverow"><button id="clear">Clear steps</button></div>
+    </section>
+    <section class="grow">
+      <h2>Activity</h2>
+      <div id="activity"></div>
+    </section>
+  </aside>
+</main>
+<div id="toast"></div>
+<script>
+(() => {
+  const T = new URLSearchParams(location.search).get('t') || '';
+  const H = { 'x-pneumatic-token': T };
+  const $ = id => document.getElementById(id);
+  const img = $('img'), screen = $('screen');
+  let cssW = 0, cssH = 0, mode = 'drive', lastUrl = null, pop = null;
+
+  const palette = ['#2f6fde', '#1f8a4c', '#a64fd1', '#c4382f', '#b7791f', '#0f8b8d', '#d1497d', '#5b6ee1'];
+  const colorOf = who => who === 'you' ? '#444' : palette[[...who].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % palette.length];
+  const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
+  const chip = who => el('span', { className: 'chip', textContent: who, style: `background:${colorOf(who)}` });
+  const short = tool => tool.replace(/^browser_/, '').replace(/^live_/, '');
+  const time = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  let toastTimer;
+  function toast(text, bad) {
+    const t = $('toast'); t.textContent = text; t.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', bad ? 5000 : 2200);
+  }
+
+  // inputs go one at a time, in order
+  let queue = Promise.resolve();
+  function send(body, quiet) {
+    queue = queue.then(async () => {
+      try {
+        const r = await fetch('/input', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        const v = await r.json();
+        if (!v.ok) toast(v.message, true); else if (!quiet) toast(v.message);
+        renderSteps(v.steps, v.step_count);
+        refreshFrame();
+        return v;
+      } catch (e) { toast(String(e), true); }
+    });
+    return queue;
+  }
+
+  function point(ev) {
+    const r = img.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) / r.width * cssW, y: (ev.clientY - r.top) / r.height * cssH,
+             px: ev.clientX - screen.getBoundingClientRect().left, py: ev.clientY - screen.getBoundingClientRect().top };
+  }
+  function ping(p) { const d = el('div', { className: 'ping' }); d.style.left = p.px + 'px'; d.style.top = p.py + 'px'; screen.append(d); setTimeout(() => d.remove(), 600); }
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function openPop(p, items) {
+    closePop();
+    pop = el('div', { className: 'pop' });
+    pop.style.left = Math.min(p.px, screen.clientWidth - 200) + 'px'; pop.style.top = p.py + 'px';
+    for (const [label, fn] of items) pop.append(el('button', { textContent: label, onclick: e => { e.stopPropagation(); closePop(); fn(); } }));
+    screen.append(pop);
+  }
+
+  img.addEventListener('mousedown', ev => ev.preventDefault()); // keep the keyboard in the hidden field
+  img.addEventListener('click', async ev => {
+    keys.focus(); closePop();
+    if (!cssW || mode === 'watch') return;
+    const p = point(ev); ping(p);
+    if (mode === 'check') {
+      openPop(p, [
+        ['Check it shows this text', () => send({ kind: 'expect', x: p.x, y: p.y, check: 'text' })],
+        ['Check it is visible', () => send({ kind: 'expect', x: p.x, y: p.y, check: 'visible' })],
+      ]);
+      return;
+    }
+    if (ev.detail > 1) return; // the dblclick handler sends the double
+    const v = await send({ kind: 'click', x: p.x, y: p.y }, true);
+    if (v && v.ok && v.extra && v.extra.select) {
+      openPop(p, v.extra.select.map(o => [o.label || o.value || '(empty)', () => send({ kind: 'select', x: v.extra.x, y: v.extra.y, value: o.value })]));
+    } else if (v && v.ok) toast(v.message);
+  });
+  img.addEventListener('dblclick', ev => { if (mode !== 'drive' || !cssW) return; const p = point(ev); send({ kind: 'click', x: p.x, y: p.y, double: true }); });
+  img.addEventListener('contextmenu', ev => { ev.preventDefault(); if (mode !== 'drive' || !cssW) return; const p = point(ev); ping(p); send({ kind: 'click', x: p.x, y: p.y, button: 'right' }); });
+
+  let wheel = null;
+  img.addEventListener('wheel', ev => {
+    if (mode === 'watch' || !cssW) return;
+    ev.preventDefault();
+    const p = point(ev);
+    if (!wheel) { wheel = { x: p.x, y: p.y, dx: 0, dy: 0 }; setTimeout(() => { const w = wheel; wheel = null; send({ kind: 'wheel', ...w }, true); }, 120); }
+    wheel.dx += ev.deltaX; wheel.dy += ev.deltaY;
+  }, { passive: false });
+
+  const NAMED = new Set(['Enter', 'Tab', 'Escape', 'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'F5']);
+  // a hidden field takes the keyboard: named keys and shortcuts on keydown, text (typed,
+  // pasted, dictated or composed) from its input events, so nothing arrives twice
+  const keys = $('keys');
+  keys.addEventListener('focus', () => screen.classList.add('typing'));
+  keys.addEventListener('blur', () => screen.classList.remove('typing'));
+  keys.addEventListener('keydown', ev => {
+    if (mode !== 'drive' || !cssW || ev.isComposing) return;
+    if (['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return;
+    if (ev.key === 'Escape' && pop) { closePop(); ev.preventDefault(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') return; // arrives as input
+    if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) return; // arrives as input
+    if (!NAMED.has(ev.key) && ev.key.length !== 1) return;
+    const mods = [ev.ctrlKey && 'Control', ev.altKey && 'Alt', ev.metaKey && 'Meta', ev.shiftKey && ev.key.length > 1 && 'Shift'].filter(Boolean);
+    const key = [...mods, ev.key].join('+');
+    ev.preventDefault();
+    send({ kind: 'key', key }, key === 'Backspace' || key === 'Delete');
+  });
+  const flush = () => { const t = keys.value; keys.value = ''; if (t && mode === 'drive' && cssW) send({ kind: 'text', text: t }, true); };
+  keys.addEventListener('input', ev => { if (!ev.isComposing) flush(); });
+  keys.addEventListener('compositionend', flush);
+
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+    mode = b.dataset.m; closePop();
+    document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b));
+    screen.classList.remove('drive', 'check', 'watch'); screen.classList.add(mode); keys.focus();
+  });
+  $('go').onclick = () => { const u = $('url').value.trim(); if (u) send({ kind: 'open', url: u }); };
+  $('url').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+  $('back').onclick = () => send({ kind: 'back' });
+  $('save').onclick = async () => {
+    const name = $('name').value.trim();
+    if (!name) { toast('Give the test a name first', true); $('name').focus(); return; }
+    const v = await send({ kind: 'save', name }, true);
+    if (v && v.ok) { const m = /Saved (.+)/.exec(v.message); toast(m ? 'Saved ' + m[1] : 'Saved'); }
+  };
+  $('clear').onclick = () => { if (confirm('Forget the recorded steps?')) send({ kind: 'clear' }); };
+
+  function renderSteps(text, n) {
+    const ol = $('steps'); ol.textContent = '';
+    $('count').textContent = n ? String(n) : '';
+    if (!n) { ol.append(el('li', { className: 'hint', style: 'list-style:none;margin-left:-22px;font-family:inherit', textContent: 'Nothing yet: open a page, then click and type.' })); return; }
+    for (const line of String(text).split('\n')) ol.append(el('li', { textContent: line.replace(/^\d+\.\s*/, '') }));
+    ol.scrollTop = ol.scrollHeight;
+  }
+
+  function renderStatus(s) {
+    if (s.url && s.url !== lastUrl && document.activeElement !== $('url')) $('url').value = s.url;
+    lastUrl = s.url;
+    document.title = (s.title ? s.title + ' · ' : '') + 'Pneumatic live';
+    const act = s.activity || [];
+    // now: what is running
+    const now = $('now'); now.textContent = '';
+    const running = act.filter(e => e.state === 'running');
+    if (running.length) for (const e of running) now.append(chip(e.who), el('span', { textContent: ` ${short(e.tool)} ${e.summary || ''}…  ` }));
+    else if (act.length) now.append(el('span', { textContent: `Idle. Last: ${act[0].who} ${short(act[0].tool)} ${time(act[0].at)}` }));
+    else now.append(el('span', { textContent: s.browser_open ? 'Idle.' : '' }));
+    // agents: each one's latest call
+    const seen = new Map();
+    for (const e of act) if (!seen.has(e.who)) seen.set(e.who, e);
+    const ag = $('agents'); ag.textContent = '';
+    if (!seen.size) ag.append(el('span', { className: 'hint', textContent: 'No calls yet.' }));
+    for (const [who, e] of seen) ag.append(el('div', { className: 'a' }, chip(who), el('span', { className: 'state-' + e.state }), el('span', { className: 'last', textContent: `${short(e.tool)} ${e.summary || ''}` })));
+    // activity
+    const box = $('activity'); box.textContent = '';
+    for (const e of act) {
+      const what = el('span', { className: 'what' }, el('span', { className: 'state-' + e.state }), el('b', { textContent: short(e.tool) }), ` ${e.summary || ''}`, e.ms ? el('span', { className: 'hint', textContent: ` ${e.ms} ms` }) : '');
+      if (e.error) what.append(el('span', { className: 'err', textContent: e.error }));
+      box.append(el('div', { className: 'row' }, el('span', { className: 't', textContent: time(e.at) }), chip(e.who), what));
+    }
+    renderSteps(s.steps, s.step_count);
+  }
+
+  let frameBusy = false, frameUrl = null;
+  async function refreshFrame() {
+    if (frameBusy) return; frameBusy = true;
+    try {
+      const r = await fetch('/frame', { headers: H });
+      if (r.status === 204) { img.hidden = true; $('empty').hidden = false; cssW = cssH = 0; $('busy').style.display = 'none'; return; }
+      if (!r.ok) return;
+      cssW = +r.headers.get('x-css-width'); cssH = +r.headers.get('x-css-height');
+      $('busy').style.display = r.headers.get('x-busy') === '1' ? 'block' : 'none';
+      const blob = await r.blob();
+      const u = URL.createObjectURL(blob);
+      img.onload = () => { if (frameUrl) URL.revokeObjectURL(frameUrl); frameUrl = u; };
+      img.src = u; img.hidden = false; $('empty').hidden = true;
+    } catch { } finally { frameBusy = false; }
+  }
+  async function refreshStatus() {
+    try { const r = await fetch('/status', { headers: H }); if (r.ok) renderStatus(await r.json()); } catch { }
+  }
+  (async function loop() {
+    for (;;) {
+      if (!document.hidden) { await refreshFrame(); }
+      await new Promise(r => setTimeout(r, 350));
+    }
+  })();
+  refreshStatus(); setInterval(() => { if (!document.hidden) refreshStatus(); }, 800);
+  document.addEventListener('click', e => { if (pop && !pop.contains(e.target) && e.target !== img) closePop(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "note": "Made-up example for Pneumatic. Not a real referral.",
+  "referral": {
+    "patient": "{{patient name}}",
+    "mrn": "{{mrn}}",
+    "birthDate": "{{birth date}}",
+    "reason": "Follow-up of a high glucose result",
+    "urgent": {{urgent}}
+  }
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: languages, dates and numbers</title>
+<link rel="stylesheet" href="/shared.css">
+<style>td.num { text-align: end; } [dir=rtl] th { text-align: right; }</style>
+</head>
+<body>
+<header class="site"><strong>Languages</strong><a href="index.html">Back</a></header>
+<main>
+  <div class="card" id="panel">
+    <h1 id="title">Order summary</h1>
+    <label for="lang" id="lang-label">Language</label>
+    <select id="lang">
+      <option value="en-US">English (US)</option>
+      <option value="de-DE">Deutsch</option>
+      <option value="ja-JP">日本語</option>
+      <option value="ar-EG">العربية</option>
+    </select>
+    <label for="tz">Time zone</label>
+    <select id="tz">
+      <option>America/Chicago</option><option>Europe/Berlin</option><option>Asia/Tokyo</option><option>UTC</option>
+    </select>
+    <table>
+      <tbody>
+        <tr><th id="l-date">Order date</th><td id="date"></td></tr>
+        <tr><th id="l-time">Shipped at</th><td id="time"></td></tr>
+        <tr><th id="l-amount">Amount</th><td id="amount" class="num"></td></tr>
+        <tr><th id="l-qty">Items</th><td id="qty" class="num"></td></tr>
+        <tr><th id="l-pct">Discount</th><td id="pct" class="num"></td></tr>
+      </tbody>
+    </table>
+    <p id="relative"></p>
+    <p class="muted">Browser locale: <span id="browser-locale"></span> · Browser time zone: <span id="browser-tz"></span></p>
+  </div>
+</main>
+<script>
+  // Fixed values; only the formatting changes, so a test can check each locale exactly.
+  const SHIPPED = new Date(Date.UTC(2026, 2, 8, 23, 30, 0)); // 8 March 2026, 23:30 UTC
+  const AMOUNT = 1234567.891, QTY = 1234, PCT = 0.125;
+  const TEXT = {
+    'en-US': ['Order summary', 'Language', 'Order date', 'Shipped at', 'Amount', 'Items', 'Discount', 'USD'],
+    'de-DE': ['Bestellübersicht', 'Sprache', 'Bestelldatum', 'Versandt um', 'Betrag', 'Artikel', 'Rabatt', 'EUR'],
+    'ja-JP': ['注文の概要', '言語', '注文日', '発送日時', '金額', '品目数', '割引', 'JPY'],
+    'ar-EG': ['ملخص الطلب', 'اللغة', 'تاريخ الطلب', 'وقت الشحن', 'المبلغ', 'العناصر', 'الخصم', 'EGP'],
+  };
+  function render() {
+    const lang = document.getElementById('lang').value, tz = document.getElementById('tz').value;
+    const t = TEXT[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang.startsWith('ar') ? 'rtl' : 'ltr';
+    ['title', 'lang-label', 'l-date', 'l-time', 'l-amount', 'l-qty', 'l-pct'].forEach((id, i) => document.getElementById(id).textContent = t[i]);
+    document.getElementById('date').textContent = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: tz }).format(SHIPPED);
+    document.getElementById('time').textContent = new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short', timeZone: tz }).format(SHIPPED);
+    document.getElementById('amount').textContent = new Intl.NumberFormat(lang, { style: 'currency', currency: t[7] }).format(AMOUNT);
+    document.getElementById('qty').textContent = new Intl.NumberFormat(lang).format(QTY);
+    document.getElementById('pct').textContent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }).format(PCT);
+    document.getElementById('relative').textContent = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-3, 'day');
+    const p = new URLSearchParams({ lang, tz });
+    history.replaceState(null, '', '?' + p);
+  }
+  const start = new URLSearchParams(location.search);
+  document.getElementById('lang').value = start.get('lang') || (TEXT[navigator.language] ? navigator.language : 'en-US');
+  document.getElementById('tz').value = start.get('tz') || 'America/Chicago';
+  document.getElementById('browser-locale').textContent = navigator.language;
+  document.getElementById('browser-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  document.getElementById('lang').onchange = render;
+  document.getElementById('tz').onchange = render;
+  render();
+</script>
+</body>
+</html>

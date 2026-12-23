@@ -1,0 +1,45 @@
+# The Order desk demo (demo-sites/baseline, served at /order-desk/), in plain English. The same
+# checks as pneumatic_test/examples/order_desk.rs, written the way a support team would.
+# Run: pneumatic-script test-scripts/order-desk --base-url http://127.0.0.1:8098
+
+Suite: Order desk
+
+Test: Search finds one order @smoke
+  Go to /order-desk/
+  Type "Riley" into Search orders
+  Click Search
+  Check the page shows "1 order"
+  Check the Orders table has 1 row
+
+Test: The menu reaches every page
+  Go to /order-desk/
+  Click New order
+  Check the address contains new.html
+  Click Reports
+  Check the address contains reports.html
+  Click Orders
+  Check the address contains index.html
+
+Test: A new order is saved @smoke
+  Go to /order-desk/
+  Click New order
+  Type "Avery Stone" into Customer
+  Select "Cable kit" from Item
+  Type 2 into Quantity
+  Click Save order
+  Check the page shows "saved for Avery Stone"
+
+Test: An order opens from its row
+  Go to /order-desk/
+  Click View in the row with ORD-1002
+  Check the page shows "Order ORD-1002"
+  Click Back to orders
+  Check the Orders table has 6 rows
+
+Test: Back returns to the orders list
+  Go to /order-desk/
+  Click New order
+  Check the address contains new.html
+  Go back
+  Check the address contains index.html
+  Check the title contains Orders

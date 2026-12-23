@@ -1,0 +1,161 @@
+[package]
+name = "pneumatic"
+version = "0.1.0"
+edition = "2024"
+description = "Lean Chrome and Edge driver over CDP: Playwright-style auto-wait, passive security checks, axe-core accessibility scans, optional SQL Server checks and an MCP server for Claude Code."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/SameAccord/pneumatic-testing"
+publish = false
+
+[workspace]
+members = [".", "pneumatic_test"]
+# cargo-fuzz targets: a workspace of their own (nightly only)
+exclude = ["fuzz", "demo-sites"]
+
+[features]
+default = ["mcp", "pdf", "ocr", "mail", "office"]
+mcp = ["dep:rmcp", "dep:schemars", "tickets"]
+# reading Jira tickets for agentic QA (/qa, src/tickets): part of the MCP server
+tickets = ["dep:reqwest"]
+# reading text off the screen (`ocr=` selectors, Tab::ocr) with Windows' own OCR engine;
+# elsewhere the OCR calls return an error saying so (src/ocr.rs)
+ocr = ["dep:windows"]
+mssql = ["dep:tiberius", "dep:tokio-util", "dep:chrono"]
+# email checks against a Mailpit catcher and a plain SMTP sender (src/mail.rs)
+mail = ["dep:reqwest"]
+pdf = ["dep:lopdf"]
+# Word (.docx), Excel (.xlsx) and CSV files: read, check, fill templates, change cells (src/office)
+office = ["dep:zip", "dep:quick-xml"]
+# pneumatic-monitor: config-driven checks for servers (HTTP engine, TLS, browser, SQL) with Zabbix output
+monitor = ["dep:reqwest", "dep:serde_norway", "dep:tokio-rustls", "dep:rustls-platform-verifier", "dep:x509-parser"]
+# pneumatic-evidence: traceability matrix, hashed evidence packages, signed approvals (src/evidence)
+evidence = ["dep:sha2", "dep:ed25519-dalek", "dep:serde_norway"]
+# pneumatic-evidence publish: Azure DevOps Test Plans, Jira Xray, TestRail
+publish = ["evidence", "dep:reqwest"]
+
+[dependencies]
+chromiumoxide = { version = "0.9.1", default-features = false }
+# Firefox over WebDriver BiDi (src/firefox); already built for chromiumoxide's own socket
+async-tungstenite = { version = "0.32", features = ["tokio-runtime"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "process", "signal", "fs", "io-std", "io-util", "net", "sync"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+base64 = "0.22"
+regex = "1"
+png = "0.18"
+globset = { version = "0.4", default-features = false }
+# already built for png; unzips Selenium file uploads (src/webdriver/upload.rs)
+flate2 = "1"
+sha1 = "0.10"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rmcp = { version = "3.15", optional = true, features = ["server", "transport-io", "macros"] }
+schemars = { version = "1", optional = true }
+tiberius = { version = "0.13", optional = true, default-features = false, features = ["tds73", "rustls", "chrono", "winauth"] }
+tokio-util = { version = "0.7", optional = true, features = ["compat"] }
+# tiberius's own chrono, with the formatting (`to_rfc3339`) a build without the default
+# features would otherwise lack
+chrono = { version = "0.4", optional = true, default-features = false, features = ["alloc"] }
+lopdf = { version = "0.48.0", default-features = false, optional = true }
+# office feature: .docx and .xlsx are zip files of XML; deflate through the flate2 already built
+zip = { version = "9.10", optional = true, default-features = false, features = ["deflate-flate2"] }
+quick-xml = { version = "0.43", optional = true }
+url = "2.5"
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls", "http2"] }
+serde_norway = { version = "0.9", optional = true }
+tokio-rustls = { version = "0.26", optional = true }
+rustls-platform-verifier = { version = "0.7", optional = true }
+x509-parser = { version = "0.18", optional = true }
+# evidence feature: SHA-256 manifests (sha2 0.11 is already built for lopdf and rmcp) and Ed25519 approvals
+sha2 = { version = "0.11", optional = true }
+ed25519-dalek = { version = "3", optional = true, default-features = false, features = ["alloc", "zeroize"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# desktop apps: job objects, suspended start, closing windows (src/desktop.rs)
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    # pneumatic-monitor: Credential Manager, DPAPI, service account set-up (src/monitor/winsec.rs)
+    "Win32_Security_Credentials",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Authentication_Identity",
+    "Win32_Security_Authorization",
+    "Win32_NetworkManagement_NetManagement",
+    # pneumatic-doctor: free disk space and browser file versions (src/doctor.rs)
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    # pneumatic-monitor run --event-log (src/monitor/eventlog.rs)
+    "Win32_System_EventLog",
+    "Win32_System_JobObjects",
+    # enterprise browser policies (Group Policy) that block automation (src/policy.rs)
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# Windows.Media.Ocr for the `ocr` feature (src/ocr.rs); the same version sysinfo already builds
+windows = { version = "0.62", optional = true, features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
+] }
+
+[[bin]]
+name = "pneumatic-mcp"
+path = "src/bin/pneumatic_mcp.rs"
+required-features = ["mcp"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[[bin]]
+name = "pneumatic-monitor"
+path = "src/bin/pneumatic_monitor.rs"
+required-features = ["monitor"]
+
+[[test]]
+name = "monitor"
+required-features = ["monitor"]
+
+[[bin]]
+name = "pneumatic-codegen"
+path = "src/bin/pneumatic_codegen.rs"
+
+[[bin]]
+name = "pneumatic-webdriver"
+path = "src/bin/pneumatic_webdriver.rs"
+
+[[bin]]
+name = "pneumatic-watch"
+path = "src/bin/pneumatic_watch.rs"
+
+# resilience drills: failure injection, Always On failover, restore drills, a whole shift
+[[bin]]
+name = "pneumatic-drill"
+path = "src/bin/pneumatic_drill.rs"
+
+# checks a machine before a test run: browsers, enterprise policies, proxy, DevTools, disk, OCR
+[[bin]]
+name = "pneumatic-doctor"
+path = "src/bin/pneumatic_doctor.rs"
+
+# validation evidence: traceability matrix, evidence packages, approvals, publishing
+[[bin]]
+name = "pneumatic-evidence"
+path = "src/bin/pneumatic_evidence.rs"
+required-features = ["evidence"]
+
+[[example]]
+name = "db_checks"
+required-features = ["mssql"]

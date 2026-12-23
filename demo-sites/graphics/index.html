@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: charts</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  svg text { font: 11px sans-serif; fill: #486581; }
+  .legend span { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: middle; }
+  #tip { position: fixed; pointer-events: none; background: #102a43; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Graphics</strong><a href="/">All demo sites</a> <a href="board.html">Drag and drop</a> <a href="widgets.html">Widgets</a></header>
+<main>
+  <div class="card">
+    <h1>Monthly orders</h1>
+    <p class="muted">Both charts are drawn from <code>/api/sales</code>. The SVG points carry their values as data attributes;
+      the canvas has none, so the page also puts what it drew on <code>window.__chart</code>.</p>
+    <p class="legend"><span style="background:#2f80ed"></span>Online <span style="background:#f2994a;margin-left:12px"></span>Store</p>
+    <h2>Line chart (SVG)</h2>
+    <svg id="line" width="640" height="240" role="img" aria-labelledby="line-title"><title id="line-title">Orders per month, line chart</title></svg>
+    <h2>Bar chart (canvas)</h2>
+    <canvas id="bars" width="640" height="240" role="img" aria-label="Orders per month, bar chart"></canvas>
+    <h2>Same data as a table</h2>
+    <table id="sales-table"><thead><tr><th>Month</th><th>Online</th><th>Store</th><th>Total</th></tr></thead><tbody></tbody></table>
+    <p>Busiest month: <strong id="busiest"></strong> · Year total: <strong id="year-total"></strong></p>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script src="charts.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/html; charset=utf-8
+X-Debug-Token: 1a2b3c
+
+<html><body><h1>Server Error in '/' Application.</h1>
+<pre>System.Data.SqlClient.SqlException: Incorrect syntax near 'WHERE'.
+   at Fixture.Data.Records.Find(String id) in C:\src\Fixture\Records.cs:line 42
+Connection: Server=10.20.30.40;Database=Synthetic;User Id=app;Password=not-a-real-password;
+</pre></body></html>

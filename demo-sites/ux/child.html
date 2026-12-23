@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Customer picker</title><link rel="stylesheet" href="/shared.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h1>Pick a customer</h1>
+    <p class="muted">Opened by: <span id="from"></span></p>
+    <ul id="customers">
+      <li><button data-name="Avery Stone">Avery Stone</button></li>
+      <li><button data-name="Jordan Lee">Jordan Lee</button></li>
+      <li><button data-name="Riley Park">Riley Park</button></li>
+    </ul>
+    <button id="close">Close this window</button>
+  </div>
+</main>
+<script>
+  document.getElementById('from').textContent = new URLSearchParams(location.search).get('from') || 'unknown';
+  for (const b of document.querySelectorAll('#customers button')) b.onclick = () => {
+    if (window.opener) window.opener.postMessage({ picked: b.dataset.name }, location.origin);
+    window.close();
+  };
+  document.getElementById('close').onclick = () => window.close();
+</script>
+</body>
+</html>

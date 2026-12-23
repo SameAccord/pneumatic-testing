@@ -1,0 +1,7 @@
+HTTP/1.1 200 OK
+Content-Type: application/json
+Access-Control-Allow-Origin: https://app.example.test
+Access-Control-Allow-Credentials: true
+X-Content-Type-Options: nosniff
+
+{"id":"REC-0042","name":"Example, Alice"}

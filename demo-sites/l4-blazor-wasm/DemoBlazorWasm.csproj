@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- Level 4 demo site: a standalone Blazor WebAssembly app (the .NET runtime runs in the
+       browser; no server circuit). Made-up data only. Publish it and serve the publish
+       folder's wwwroot under /l4-blazor-wasm/ with the demo server: docs/demo-sites.md -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DemoBlazorWasm</RootNamespace>
+    <AssemblyName>DemoBlazorWasm</AssemblyName>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- this repository uses SHA-256 commit ids, which SourceLink does not accept -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.*" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

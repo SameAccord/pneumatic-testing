@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as the docs say
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Never paste patient data, passwords, connection strings, server names or
+        screenshots of a real system. Use made-up data, or the bundled fixture app.
+
+        Found a security problem? Do not open an issue: use "Report a vulnerability" on the Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command or test you ran, and its output with anything private removed
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "pneumatic-monitor version, or git rev-parse HEAD"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and browser
+      placeholder: "Windows Server 2022, Edge 143"
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you post
+      options:
+        - label: This report holds no patient data, credentials or names of real systems
+          required: true

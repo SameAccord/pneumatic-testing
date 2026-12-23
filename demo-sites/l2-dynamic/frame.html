@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Coupon frame</title><link rel="stylesheet" href="/shared.css"></head>
+<body style="background:#fff;padding:10px">
+  <label for="code">Coupon code</label>
+  <input id="code" placeholder="e.g. SPRING10">
+  <button id="apply">Apply</button>
+  <span id="msg" class="muted"></span>
+<script>
+  document.getElementById('apply').addEventListener('click', () => {
+    const code = document.getElementById('code').value.trim().toUpperCase();
+    const ok = code === 'SPRING10';
+    document.getElementById('msg').textContent = ok ? 'Applied' : 'Unknown code';
+    if (ok) parent.postMessage({ coupon: code }, location.origin);
+  });
+</script>
+</body>
+</html>

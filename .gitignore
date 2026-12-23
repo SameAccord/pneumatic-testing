@@ -1,0 +1,53 @@
+/target
+
+# Saved login state (cookies, localStorage, sessionStorage): live session tokens, never commit
+.auth/
+auth/
+*.auth.json
+*.storage-state.json
+storage-state*.json
+
+# Certificates, signing and evidence keys, connection strings, recorded traffic
+*.pfx
+*.p12
+*.key.json
+.env
+*.har
+
+# Traces and baselines can hold screenshots of test data
+traces/
+baselines/
+test-results/
+results/
+
+# Python (the Playwright comparison scripts in bench/) and Node
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+
+# .NET build output (fixtures/blazor-hybrid); not a bare bin/, which would hide src/bin
+/fixtures/**/bin/
+/fixtures/**/obj/
+
+# Windows debug symbols
+*.pdb
+# copies of files that tests changed (config files can hold connection strings)
+.pneumatic/file-backups/
+
+# pneumatic_test run history (flaky detection)
+.pneumatic_test/
+
+# raw output of bench/compare.py (results are summarised in bench/RESULTS.md)
+bench/compare-results*/
+
+# CycloneDX SBOMs written by cargo cyclonedx next to Cargo.toml (offline-bundle moves them)
+*.cdx.json
+
+# agentic QA runs (/qa): screenshots of the test environment
+/qa/
+
+# demo sites: .NET build output
+demo-sites/**/bin/
+demo-sites/**/obj/

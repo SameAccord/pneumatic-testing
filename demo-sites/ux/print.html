@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice INV-2026-0042</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .print-only { display: none; }
+  td.num, th.num { text-align: right; }
+  @page { size: Letter; margin: 0.6in; }
+  @media print {
+    header.site, .no-print { display: none !important; }
+    .print-only { display: block; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 0; }
+    table { page-break-inside: auto; } tr { page-break-inside: avoid; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+<header class="site"><strong>Print</strong><a href="index.html">Back</a></header>
+<main>
+  <div class="card">
+    <p class="print-only" id="print-header">Printed copy. Made-up company, made-up invoice.</p>
+    <h1>Invoice INV-2026-0042</h1>
+    <p>Billed to: Avery Stone · Due: 2026-04-30</p>
+    <table id="lines">
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Line total</th></tr></thead>
+      <tbody>
+        <tr><td>Widget A</td><td class="num">2</td><td class="num">19.99</td><td class="num">39.98</td></tr>
+        <tr><td>Widget B</td><td class="num">1</td><td class="num">54.50</td><td class="num">54.50</td></tr>
+        <tr><td>Setup</td><td class="num">1</td><td class="num">35.02</td><td class="num">35.02</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="num" id="invoice-total">129.50</td></tr></tfoot>
+    </table>
+    <p class="no-print"><button id="print" onclick="window.print()">Print</button> <span class="muted">The buttons and menus are hidden on paper.</span></p>
+    <div class="page-break"><h2>Terms</h2><p>Made-up terms on page two.</p></div>
+  </div>
+</main>
+</body>
+</html>

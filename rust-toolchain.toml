@@ -1,0 +1,8 @@
+# One Rust version for everyone: CI, every session and every machine. A new stable release
+# brings new clippy lints, and CI runs clippy with -D warnings, so floating on `stable` turned
+# main red overnight with no code change. Move this on purpose, in its own commit, after
+# `scripts/check.sh` passes on the new version.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

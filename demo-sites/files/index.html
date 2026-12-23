@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: downloads and uploads</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  #drop { border: 2px dashed #9fb3c8; border-radius: 8px; padding: 24px; text-align: center; }
+  #drop.over { border-color: #2f80ed; background: #eef5ff; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Files</strong><a href="/">All demo sites</a> <a href="report.html">Sales report</a></header>
+<main>
+  <div class="card">
+    <h1>Downloads</h1>
+    <p class="muted">Every file is made by the demo server. <code>/api/files</code> lists each one with its name, type, size and SHA-1,
+      so a test can check what it saved.</p>
+    <table id="downloads">
+      <thead><tr><th>File</th><th>Type</th><th>Size</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button id="blob-csv">Export grid as CSV (made in the page)</button>
+      <a id="data-url" download="summary.json" href="#">Summary as a data: link</a>
+      <button id="delayed">Prepare export (3 seconds)</button>
+    </div>
+    <p id="delayed-status" class="muted"></p>
+  </div>
+  <div class="card">
+    <h2>Uploads</h2>
+    <form id="upload-form">
+      <label for="single">One file</label>
+      <input id="single" name="single" type="file" accept=".csv,.txt,.pdf,.png">
+      <label for="many">Several files</label>
+      <input id="many" name="many" type="file" multiple>
+      <div id="drop" tabindex="0">Drop files here</div>
+      <button type="submit" style="margin-top:12px">Upload</button>
+    </form>
+    <table id="uploaded" hidden><thead><tr><th>Field</th><th>Name</th><th>Type</th><th>Size</th><th>SHA-1</th></tr></thead><tbody></tbody></table>
+    <p id="upload-error" class="error" hidden></p>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

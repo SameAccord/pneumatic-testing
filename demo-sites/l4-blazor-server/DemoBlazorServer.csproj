@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Level 4 demo site: a Blazor Web App with server interactivity everywhere, so the whole
+       UI runs over one SignalR circuit. Made-up data only. How to run it: docs/demo-sites.md -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DemoBlazorServer</RootNamespace>
+    <AssemblyName>DemoBlazorServer</AssemblyName>
+    <!-- this repository uses SHA-256 commit ids, which SourceLink does not accept -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level 1: Contact</title>
+<link rel="stylesheet" href="/shared.css">
+</head>
+<body>
+<header class="site">
+  <strong>Level 1</strong>
+  <nav><a id="nav-home" href="index.html">Home</a> · <a id="nav-catalog" href="catalog.html">Catalog</a> · <a id="nav-contact" href="contact.html">Contact</a></nav>
+</header>
+<main>
+  <div class="card">
+    <h1 id="title">Contact us</h1>
+    <!-- a classic form: the browser posts it and the server answers with a new page -->
+    <form id="contact" method="post" action="/l1-static/submit">
+      <label for="name">Your name</label>
+      <input id="name" name="name" required>
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        <option value="order">An order</option>
+        <option value="product">A product</option>
+        <option value="other">Something else</option>
+      </select>
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="4"></textarea>
+      <label><input type="checkbox" id="copy" name="copy" value="yes"> Send me a copy</label>
+      <p><button id="send" type="submit">Send</button></p>
+    </form>
+  </div>
+</main>
+</body>
+</html>

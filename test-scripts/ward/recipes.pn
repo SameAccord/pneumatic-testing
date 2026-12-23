@@ -1,0 +1,23 @@
+# Recipes for the ward desk demo (demo-sites/ward): steps written once and used by name from
+# any script in this folder. The words in {braces} are filled in by each call, so
+# "Log in as nurse" runs the first recipe with {role} = nurse.
+
+Recipe: Log in as {role}
+  Go to /ward/
+  Type "test.{role}" into User name
+  Select {role} from Role
+  Click Sign in
+  Check the page shows "Signed in as test.{role}"
+
+Recipe: Open patient {name}
+  Type "{name}" into Find patient
+  Click the Search button
+  Click the "{name}" link
+  Check the page shows "Chart: {name}"
+
+Recipe: Add {medication}, {dose} {unit}
+  Go to the Meds tab
+  Type "{medication}" into Medication
+  Type "{dose}" into Dose
+  Select "{unit}" from Unit
+  Click Add order

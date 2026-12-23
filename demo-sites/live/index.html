@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: sessions, network and live data</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  #offline { background: #c0392b; color: #fff; padding: 8px 16px; text-align: center; }
+  #offline[hidden], #signed-in[hidden], #signin[hidden], #idle[hidden] { display: none; }
+  #idle { background: #fff4e5; border: 1px solid #f2994a; border-radius: 6px; padding: 8px 12px; }
+  #ticks { font-family: ui-monospace, monospace; max-height: 140px; overflow: auto; background: #f0f4f8; padding: 8px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="offline" role="status" hidden>You are offline. Changes will wait until you are back online.</div>
+<header class="site"><strong>Live</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <h1>Sign in and session timeout</h1>
+    <p class="muted">User <code>demo</code>, password <code>demo-pass</code> (made up). The session ends after the time you choose;
+      a warning shows 10 seconds before.</p>
+    <form id="signin">
+      <label for="user">User name</label><input id="user" autocomplete="username">
+      <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+      <label for="ttl">Sign me out after (seconds)</label><input id="ttl" type="number" min="2" max="600" value="30">
+      <button type="submit" style="margin-top:12px">Sign in</button>
+      <p id="signin-error" class="error" role="alert" hidden></p>
+    </form>
+    <div id="signed-in" hidden>
+      <p>Signed in as <strong id="who"></strong>. Time left: <strong id="left"></strong> s</p>
+      <div id="idle" role="alertdialog" aria-labelledby="idle-text" hidden>
+        <p id="idle-text">You will be signed out soon.</p>
+        <button id="extend">Stay signed in</button>
+      </div>
+      <div class="row"><button id="check">Check my session</button><button id="signout">Sign out</button></div>
+    </div>
+    <p id="session-message" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>Slow, flaky and failing requests</h2>
+    <div class="row">
+      <button id="slow">Load slow report (3 s)</button>
+      <button id="flaky">Load busy service (fails twice, retries)</button>
+      <button id="fail">Load broken service</button>
+      <button id="save-offline">Save a note</button>
+    </div>
+    <p id="slow-out" aria-live="polite"></p>
+    <p id="flaky-out" aria-live="polite"></p>
+    <p id="fail-out" class="error" aria-live="assertive"></p>
+    <p id="save-out" aria-live="polite"></p>
+    <p>Error pages: <a href="/error/403" id="link-403">403</a> · <a href="/error/500" id="link-500">500</a> · <a href="/no-such-page" id="link-404">404</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Live prices (WebSocket)</h2>
+    <div class="row">
+      <button id="connect">Connect</button><button id="disconnect" disabled>Disconnect</button>
+      <label for="say" class="sr-only">Message</label><input id="say" placeholder="Say something"><button id="send" disabled>Send</button>
+    </div>
+    <p>Status: <output id="ws-status">closed</output> · Last price: <strong id="price">none</strong> · Updates: <span id="tick-count">0</span></p>
+    <div id="ticks" aria-live="off"></div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

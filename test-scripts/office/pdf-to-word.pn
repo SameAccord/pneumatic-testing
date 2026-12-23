@@ -1,0 +1,19 @@
+# PDF to Word: read a lab report (a PDF with text in it), write a letter to the patient with
+# every result in a table, and keep the results as a spreadsheet too.
+# Made-up results only. No browser opens.
+#
+# Run (from the repository folder):
+#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/pdf-to-word.pn
+
+Suite: PDF to Word
+
+Test: A results letter from a lab report
+  Read "lab-report.pdf" as {lab}
+  Check the PDF {lab} has 1 page
+  Check Patient in the PDF {lab} is "Example, Alice"
+  Fill the template "lab-letter-template.docx" with every row of the PDF {lab} and save it as "out/Results letter - {lab.patient}.docx"
+  Check the file "out/Results letter - {lab.patient}.docx" contains "Dear Example, Alice"
+  Check the file "out/Results letter - {lab.patient}.docx" contains "Potassium"
+  Check the file "out/Results letter - {lab.patient}.docx" has nothing left to fill
+  Save the table of the PDF {lab} as "out/Lab results - {lab.patient}.xlsx"
+  Check cell B3 in "out/Lab results - {lab.patient}.xlsx" is 4.1

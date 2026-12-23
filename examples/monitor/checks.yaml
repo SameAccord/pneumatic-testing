@@ -1,0 +1,111 @@
+# pneumatic-monitor checks file. Reference: docs/monitor.md
+#
+# Try it against the bundled fixture app:
+#   cargo run --example fixture_server -- 127.0.0.1:8099
+#   cargo run --release --features monitor --bin pneumatic-monitor -- run examples/monitor/checks.yaml
+#
+# Secrets never go in this file: write ${cred:NAME} (Windows Credential Manager, stored with
+# `pneumatic-monitor credential set NAME --for-task`), ${env:NAME} or ${file:PATH}; they are read
+# at run time and masked in every report.
+#
+# Before going live:  pneumatic-monitor validate checks.yaml
+# Then (Windows):     pneumatic-monitor install --checks C:\ProgramData\pneumatic-monitor\checks.yaml
+
+version: 1                               # checks-file format: an older pneumatic-monitor refuses a newer file
+name: fixture app                       # shown in reports; for example the site or server role
+
+defaults:
+  base_url: http://127.0.0.1:8099/      # relative URLs below are joined to this
+  timeout: 30s                          # per check, unless a check sets its own
+  # browser: headless-shell             # lightest on servers; or chrome, msedge, chromium, firefox (default: auto)
+  # single_process: true                # Chrome family in one process: about half the memory
+  # browser_version: "159"              # the site's frozen browser version: another one warns
+  # tls_verify: true                    # turn off only for a test server with a self-signed cert
+  # connection: ${cred:pneumatic-monitor/sql}  # SQL Server, for the SQL checks below
+
+run:
+  timeout: 3m                           # the whole run; unfinished checks report UNKNOWN
+  concurrency: 4                        # browser checks always run one at a time
+  # allow_writes: false                 # only GET, HEAD and OPTIONS unless this is true
+  # allow_procs: [dbo.usp_Census]       # stored procedures sql_proc checks may run
+
+checks:
+  # --- no browser: a few MB each ---------------------------------------------------------
+  - name: home-page
+    kind: http
+    description: Sign-in page loads
+    url: /
+    expect:
+      status: 200
+      contains: ["Fixture Records"]
+      not_contains: ["An unhandled error has occurred"]
+      warn_ms: 1000
+      max_ms: 5000
+
+  - name: app-requires-sign-in
+    kind: http
+    description: The app page redirects to sign-in without a session
+    url: /app
+    follow_redirects: false
+    expect:
+      status: 302
+      headers: { location: "/" }
+
+  - name: blazor-hub
+    kind: blazor_negotiate
+    description: Blazor Server hub answers and offers WebSockets
+    url: /_blazor
+
+  - name: security-headers
+    kind: security
+    description: Passive header, cookie and error-leak checks on the hardened page
+    url: /secure
+    fail_on: high
+    warn_on: medium
+    ignore: [transport.http]            # the fixture is plain HTTP on localhost
+
+  # - name: certificate
+  #   kind: tls
+  #   url: https://downtime.example.test
+  #   warn_days: 30
+  #   crit_days: 7
+
+  # --- needs SQL Server (build with --features monitor,mssql) ------------------------------
+  # - name: db-reachable
+  #   kind: sql
+  #   query: SELECT COUNT(*) FROM dbo.Records  # read-only login; connection from defaults
+  #   expect: { scalar_min: 1, max_ms: 2000 }
+  #
+  # - name: data-is-current               # the alert that matters most in a downtime system
+  #   kind: sql_freshness
+  #   query: SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'OK'
+  #   warn_age: 10m
+  #   max_age: 15m
+  #
+  # - name: census-procedure              # runs in a transaction that is rolled back
+  #   kind: sql_proc
+  #   proc: dbo.usp_Census                # must also be in run.allow_procs
+  #   params: { Unit: ICU }
+  #   return_status: 0
+  #   result_sets: [ { columns: ["PatientId:int", "AdmitDate:date"], min_rows: 1 } ]
+  #   max_ms: 5000
+  #
+  # - name: copy-matches-source
+  #   kind: sql_compare
+  #   left:  { connection: "${cred:pneumatic-monitor/ehr}", query: "SELECT COUNT(*) FROM dbo.Patients" }
+  #   right: { query: "SELECT COUNT(*) FROM dbo.Patients" }
+  #   tolerance: 1%
+
+  # --- needs a browser (Chrome, Edge or Firefox): started headless for this check only -----
+  - name: sign-in-and-search
+    kind: browser
+    description: Sign in, search a record, check the result
+    url: /
+    steps:
+      - fill: { selector: "#username", value: "qa.user" }
+      - click: "#signin"
+      - fill: { selector: "#record", value: "REC-0042" }
+      - click: "#go"
+      - expect_text: { selector: "#result .name", text: "Example" }
+    max_ms: 20000
+    timeout: 60s

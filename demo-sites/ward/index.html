@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ward desk</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  [role=tablist] { display: flex; gap: 4px; border-bottom: 1px solid #d9e2ec; margin-bottom: 12px; }
+  [role=tab] { background: #f0f4f8; color: #243b53; border-radius: 6px 6px 0 0; }
+  [role=tab][aria-selected=true] { background: #334e68; color: #fff; }
+  .status-pending { color: #8d2b0b; font-weight: 600; }
+  .status-verified { color: #0e7c3a; font-weight: 600; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+  .facts dt { color: #627d98; }
+  .facts dd { margin: 0; }
+  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: end; }
+  .tip { position: relative; display: inline-block; }
+  .tip [role=tooltip] { position: absolute; left: 0; top: 2.2em; width: 260px; background: #102a43; color: #fff; padding: 6px 8px; border-radius: 4px; z-index: 2; }
+  [role=menu] { position: absolute; background: #fff; border: 1px solid #9fb3c8; border-radius: 4px; padding: 4px; z-index: 3; }
+  [role=menuitem] { display: block; width: 100%; text-align: left; background: #fff; color: #243b53; }
+</style>
+</head>
+<body>
+<!-- A made-up ward app for the plain-English test scripts (test-scripts/ward). Every name, number
+     and order here is invented; the record numbers all start with TEST-. -->
+<header class="site">
+  <strong>Ward desk</strong>
+  <span id="who" class="muted" aria-live="polite"></span>
+  <button id="sign-out" type="button" hidden>Sign out</button>
+</header>
+<main>
+  <section id="sign-in" class="card" aria-labelledby="sign-in-title">
+    <h1 id="sign-in-title">Sign in</h1>
+    <form id="sign-in-form">
+      <label for="user">User name</label>
+      <input id="user" name="user" autocomplete="off">
+      <label for="role">Role</label>
+      <select id="role" name="role">
+        <option value="nurse">Nurse</option>
+        <option value="doctor">Doctor</option>
+        <option value="pharmacist">Pharmacist</option>
+      </select>
+      <p><button id="sign-in-btn" type="submit" disabled>Sign in</button></p>
+      <p id="sign-in-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="patients" class="card" aria-labelledby="patients-title" hidden>
+    <h1 id="patients-title">Patients</h1>
+    <div class="row">
+      <label for="find" class="sr-only">Find patient</label>
+      <input id="find" type="search" placeholder="Name or record number">
+      <button id="find-btn" type="button">Search</button>
+    </div>
+    <p id="patient-count" class="muted" role="status"></p>
+    <p id="pinned" role="status"></p>
+    <div id="patient-menu" role="menu" aria-label="Patient actions" hidden>
+      <button role="menuitem" id="pin-patient" type="button">Pin patient</button>
+    </div>
+    <table id="patient-list" aria-label="Patients">
+      <thead><tr><th>Name</th><th>Record</th><th>Unit</th><th>Room</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <p id="loading" role="status" hidden>Loading chart...</p>
+  <section id="chart" class="card" hidden>
+    <p><a id="back" href="#">Back to patients</a></p>
+    <h1 id="chart-title"></h1>
+    <div role="tablist" aria-label="Chart">
+      <button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true">Summary</button>
+      <button role="tab" id="tab-meds" aria-controls="panel-meds" aria-selected="false">Meds</button>
+      <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Notes</button>
+    </div>
+    <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">
+      <dl class="facts">
+        <dt>Record</dt><dd id="record"></dd>
+        <dt>Unit</dt><dd id="unit"></dd>
+        <dt>Room</dt><dd id="room"></dd>
+        <dt>Allergies</dt><dd id="allergies"></dd>
+      </dl>
+    </div>
+    <div role="tabpanel" id="panel-meds" aria-labelledby="tab-meds" hidden>
+      <span class="tip">
+        <button id="help" type="button" aria-label="Help" aria-describedby="help-tip">?</button>
+        <span id="help-tip" role="tooltip" hidden>New orders start as Pending until a pharmacist verifies them. Double-click an order for its details.</span>
+      </span>
+      <table id="med-orders" aria-label="Medication orders">
+        <thead><tr><th>Medication</th><th>Dose</th><th>Route</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="no-orders" class="muted">No medication orders.</p>
+      <form id="add-med" aria-label="Add medication" class="card">
+        <div class="form-grid">
+          <div><label for="med">Medication</label><input id="med" list="formulary" autocomplete="off"></div>
+          <div><label for="dose">Dose</label><input id="dose" type="number" min="0" step="any"></div>
+          <div><label for="dose-unit">Unit</label>
+            <select id="dose-unit"><option value="mg">milligrams</option><option value="mcg">micrograms</option><option value="mL">millilitres</option></select></div>
+          <div><label for="route">Route</label>
+            <select id="route"><option>Oral</option><option>IV</option><option>Topical</option></select></div>
+        </div>
+        <p><button id="add-order" type="submit">Add order</button></p>
+        <datalist id="formulary"><option>Tylenol</option><option>Ibuprofen</option><option>Ondansetron</option><option>Heparin</option></datalist>
+      </form>
+      <p id="med-message" role="status"></p>
+      <p id="med-details" role="status"></p>
+      <p id="med-error" class="error" role="alert"></p>
+    </div>
+    <div role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+      <label for="note">New note</label>
+      <textarea id="note" rows="3" cols="60"></textarea>
+      <p><label><input type="checkbox" id="note-urgent"> Urgent</label></p>
+      <label for="note-file">Attachment</label>
+      <input id="note-file" type="file">
+      <p id="attached" class="muted"></p>
+      <p><button id="save-note" type="button">Save note</button></p>
+      <ul id="notes" aria-label="Notes"></ul>
+    </div>
+  </section>
+</main>
+<script src="/ward/ward.js"></script>
+</body>
+</html>

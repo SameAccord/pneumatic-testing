@@ -1,0 +1,15 @@
+# Excel to a PDF form: fill a follow-up intake form (a fillable PDF) for each patient on
+# today's list. Made-up patients only. No browser opens.
+#
+# Run (from the repository folder):
+#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/excel-to-pdf-form.pn
+
+Suite: Excel to PDF form
+Data discharges: patients-today.xlsx
+
+Test: An intake form for each patient
+  For each patient in discharges
+  Remember "yes" as {medicines reviewed}
+  Fill the form "intake-form.pdf" and save it as "out/Intake - {patient.name}.pdf"
+  Check Name in the PDF "out/Intake - {patient.name}.pdf" is "{patient.name}"
+  Check MRN in the PDF "out/Intake - {patient.name}.pdf" is "{patient.mrn}"

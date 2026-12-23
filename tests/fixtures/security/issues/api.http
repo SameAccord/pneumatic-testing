@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+
+{"id":"REC-0042","name":"Example, Alice","ssn":"123-45-6789","phone":"(555) 010-0199","email":"alice.example@example.test","card":"4111 1111 1111 1111"}

@@ -1,0 +1,35 @@
+{
+  "query": "?access_token=synthetic-token&ssn=123-45-6789",
+  "tls": {
+    "protocol": "TLS 1.0",
+    "cipher": "AES_128_CBC",
+    "subject": "app.example.test",
+    "issuer": "Synthetic CA",
+    "valid_to": 1000000000
+  },
+  "security_state": "insecure",
+  "mixed_content": [
+    {
+      "url": "http://cdn.example.test/lib.js",
+      "kind": "blockable",
+      "resource_type": "Script"
+    }
+  ],
+  "console": [
+    {
+      "level": "log",
+      "source": "console",
+      "text": "login payload password=not-a-real-password"
+    },
+    {
+      "level": "error",
+      "source": "console",
+      "text": "Error: Unhandled exception rendering component: Object reference not set\\n   at Fixture.Pages.Records.OnInitialized() in /home/build/fixture/Records.razor:line 12"
+    },
+    {
+      "level": "error",
+      "source": "violation",
+      "text": "Refused to execute inline script because it violates the following Content Security Policy directive"
+    }
+  ]
+}

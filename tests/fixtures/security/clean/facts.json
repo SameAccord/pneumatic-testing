@@ -1,0 +1,24 @@
+{
+  "url": "https://app.example.test/records",
+  "origin": "https://app.example.test",
+  "isSecureContext": true,
+  "password": [
+    {
+      "name": "password",
+      "autocomplete": "off",
+      "formAutocomplete": "",
+      "formAction": "/login",
+      "formMethod": "post"
+    }
+  ],
+  "forms": [
+    {
+      "action": "https://app.example.test/login",
+      "method": "post"
+    }
+  ],
+  "metaCsp": [],
+  "blankNoOpener": 0,
+  "storageKeys": [],
+  "inlineHandlers": 0
+}

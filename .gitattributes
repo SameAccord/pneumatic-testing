@@ -1,0 +1,4 @@
+# Shell scripts and git hooks run under sh/bash, which reads a CRLF line ending as part of the
+# command: keep them LF in every checkout, whatever core.autocrlf says.
+*.sh text eol=lf
+.githooks/* text eol=lf

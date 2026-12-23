@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@inject DemoSession Session
+@inject NavigationManager Nav
+
+<header class="site">
+    <strong>Level 4: Blazor Server</strong>
+    @if (Session.User is not null)
+    {
+        <nav>
+            <a id="nav-grid" href="grid">Orders</a> ·
+            <a id="nav-wizard" href="wizard">New request</a> ·
+            <button id="signout" class="link" @onclick="SignOut">Sign out</button>
+        </nav>
+        <span id="who" class="muted">Signed in as @Session.User</span>
+    }
+</header>
+<main>
+    @Body
+</main>
+
+@code {
+    void SignOut()
+    {
+        Session.User = null;
+        Nav.NavigateTo("");
+    }
+}

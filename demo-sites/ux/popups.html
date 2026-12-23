@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Coverage: pop-up windows</title><link rel="stylesheet" href="/shared.css"></head>
+<body>
+<header class="site"><strong>Pop-up windows</strong><a href="index.html">Back</a></header>
+<main>
+  <div class="card">
+    <h1>Pop-up windows and tabs</h1>
+    <div class="row">
+      <a id="new-tab" href="child.html?from=link" target="_blank" rel="opener">Open help in a new tab</a>
+      <button id="open-window">Open a picker window</button>
+      <button id="open-late">Open a window after 1 second</button>
+    </div>
+    <p>Picked customer: <output id="picked">none</output></p>
+    <p>Windows opened: <output id="opened">0</output></p>
+  </div>
+</main>
+<script>
+  let opened = 0;
+  const count = () => document.getElementById('opened').textContent = ++opened;
+  document.getElementById('new-tab').onclick = count;
+  document.getElementById('open-window').onclick = () => { window.open('child.html?from=button', 'picker', 'width=420,height=360'); count(); };
+  document.getElementById('open-late').onclick = () => setTimeout(() => { window.open('child.html?from=late', '_blank'); count(); }, 1000);
+  // the child window posts its pick back
+  window.addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.picked) document.getElementById('picked').textContent = e.data.picked;
+  });
+</script>
+</body>
+</html>

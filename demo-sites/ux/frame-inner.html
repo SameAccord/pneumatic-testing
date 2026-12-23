@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Inner frame</title><style>body { font-family: sans-serif; margin: 6px; }</style></head>
+<body>
+  <label>Gift message <input id="gift"></label>
+  <button id="send" onclick="top.postMessage('gift ' + document.getElementById('gift').value, location.origin)">Send</button>
+</body>
+</html>

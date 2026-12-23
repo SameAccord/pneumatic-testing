@@ -1,0 +1,285 @@
+name: Nightly
+
+# What a pull request's CI is too short for:
+#
+# - flake: the end-to-end suite many times in a row on Windows (where most servers running
+#   pneumatic are), with Chrome and with Edge. It fails if any test failed or passed only on a
+#   retry in any of the runs (pneumatic-flake-gate), if the crash-recovery check ever fails,
+#   or if a browser is left running.
+# - next-browser: everything that drives a browser, on Chrome Beta and Edge Beta. Chrome ships
+#   every four weeks and chromiumoxide speaks a fixed version of the DevTools protocol; a
+#   change that breaks pneumatic shows up here about a month before it reaches stable.
+# - fuzz: each cargo-fuzz target (fuzz/) for a few minutes, crashes uploaded as artifacts.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: Runs of the end-to-end suite per browser (flake job)
+        default: "25"
+      fuzz_seconds:
+        description: Seconds per fuzz target
+        default: "300"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  flake:
+    name: Flake hunt (${{ matrix.browser }})
+    runs-on: windows-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, msedge]
+    defaults:
+      run:
+        shell: bash
+    env:
+      REPEAT: ${{ inputs.repeat || '25' }}
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Build
+        run: |
+          cargo build --release --example fixture_server
+          cargo build --release -p pneumatic_test --example fixture_e2e --example crash_recovery --bin pneumatic-flake-gate
+      - name: Start the fixture app
+        shell: pwsh
+        run: Start-Process -FilePath target/release/examples/fixture_server.exe -ArgumentList 127.0.0.1:8099 -WindowStyle Hidden
+      - name: Wait for the fixture app
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/ && exit 0
+            sleep 1
+          done
+          echo "fixture app did not start" >&2
+          exit 1
+      - name: Run the suite ${{ env.REPEAT }} times
+        run: |
+          mkdir -p test-results
+          suite_fails=0
+          crash_fails=0
+          for i in $(seq 1 "$REPEAT"); do
+            echo "::group::run $i of $REPEAT"
+            ./target/release/examples/fixture_e2e --base-url http://127.0.0.1:8099 \
+              --browser ${{ matrix.browser }} --retries 1 --quiet \
+              --history test-results/history.json --history-keep 1000 \
+              --output "test-results/run-$i" --html none \
+              || suite_fails=$((suite_fails + 1))
+            if ! ./target/release/examples/crash_recovery --browser ${{ matrix.browser }} \
+                > "test-results/crash-$i.log" 2>&1; then
+              crash_fails=$((crash_fails + 1))
+              cat "test-results/crash-$i.log"
+            fi
+            echo "::endgroup::"
+          done
+          echo "runs with a failing test: $suite_fails of $REPEAT"
+          echo "crash-recovery failures: $crash_fails of $REPEAT"
+          echo "CRASH_FAILS=$crash_fails" >> "$GITHUB_ENV"
+      - name: Flake gate
+        if: always()
+        run: >
+          ./target/release/pneumatic-flake-gate --history test-results/history.json
+          --max-rate 0 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Crash recovery held every time
+        if: always()
+        run: '[ "${CRASH_FAILS:-1}" -eq 0 ]'
+      - name: No browser left running
+        if: always()
+        run: |
+          left=$(powershell -NoProfile -Command "@(Get-CimInstance Win32_Process | Where-Object { \$_.Name -match '^(chrome|msedge|chrome-headless-shell)\.exe\$' -and \$_.CommandLine -match 'pneumatic-' -and \$_.CommandLine -notmatch '--type=' }).Count")
+          echo "pneumatic browsers still running: ${left:-0}"
+          [ "${left:-0}" -eq 0 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: flake-${{ matrix.browser }}
+          path: test-results
+
+  next-browser:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chrome Beta (Windows)
+            os: windows-latest
+            browser: chrome
+            no_sandbox: ""
+          - name: Chrome Beta (Ubuntu)
+            os: ubuntu-latest
+            browser: chrome
+            no_sandbox: --no-sandbox
+          - name: Edge Beta (Windows)
+            os: windows-latest
+            browser: edge
+            no_sandbox: ""
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Install Chrome Beta
+        id: chrome
+        if: matrix.browser == 'chrome'
+        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1
+        with:
+          chrome-version: beta
+          install-dependencies: true
+      - name: Install Edge Beta
+        id: edge
+        if: matrix.browser == 'edge'
+        uses: browser-actions/setup-edge@f5108a42e9d96f94d10314c4600585d2cb281fb8 # v1
+        with:
+          edge-version: beta
+      - name: Point pneumatic at it
+        run: |
+          exe="${{ steps.chrome.outputs.chrome-path }}${{ steps.edge.outputs.edge-path }}"
+          echo "browser: $exe (${{ steps.chrome.outputs.chrome-version }}${{ steps.edge.outputs.edge-version }})"
+          [ -f "$exe" ]
+          # read by every launch: the library's tests, the runner and the examples
+          echo "PNEUMATIC_CHROME=$exe" >> "$GITHUB_ENV"
+      - name: Library and browser tests
+        run: cargo test --workspace --features mssql
+      - name: Build the end-to-end pieces
+        run: |
+          cargo build --release --example fixture_server --example test_flow
+          cargo build --release -p pneumatic_test --example fixture_e2e --example timeout_causes --example crash_recovery
+      - name: Start the fixture app (Linux)
+        if: runner.os != 'Windows'
+        run: ./target/release/examples/fixture_server 127.0.0.1:8099 &
+      - name: Start the fixture app (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Start-Process -FilePath target/release/examples/fixture_server.exe -ArgumentList 127.0.0.1:8099 -WindowStyle Hidden
+      - name: Wait for the fixture app
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/ && exit 0
+            sleep 1
+          done
+          exit 1
+      - name: Rust runner
+        run: >
+          ./target/release/examples/fixture_e2e --base-url http://127.0.0.1:8099
+          ${{ matrix.no_sandbox }} --retries 1 --output test-results/rust
+          --junit test-results/rust/junit.xml
+      - name: Timeout causes
+        run: ./target/release/examples/timeout_causes ${{ matrix.no_sandbox }} --recycle-after 2
+      - name: Crash recovery
+        run: ./target/release/examples/crash_recovery ${{ matrix.no_sandbox }}
+      - name: Example flow
+        run: >
+          ./target/release/examples/test_flow --url http://127.0.0.1:8099 ${{ matrix.no_sandbox }}
+          --blazor --watchdog --loops 2 --out test-results/flow
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: next-browser-${{ matrix.os }}-${{ matrix.browser }}
+          path: test-results
+
+  fuzz:
+    name: Fuzz (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - webdriver_request
+          - webdriver_route
+          - webdriver_capabilities
+          - har
+          - codegen_convert
+          - selector
+          - data_formats
+          - monitor_config
+    env:
+      FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '300' }}
+      RUSTUP_TOOLCHAIN: nightly
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # cargo-fuzz needs nightly: RUSTUP_TOOLCHAIN (job env) wins over rust-toolchain.toml
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            . -> target
+            fuzz -> fuzz/target
+          key: ${{ matrix.target }}
+      - run: cargo install cargo-fuzz --locked
+      - name: Seed corpus
+        run: PNEUMATIC_FUZZ_SEED_DIR=fuzz/corpus cargo test --features monitor --test fuzz_smoke write_seed_corpus
+      - name: Fuzz for ${{ env.FUZZ_SECONDS }} s
+        run: >
+          cargo fuzz run ${{ matrix.target }} --
+          -max_total_time=${{ env.FUZZ_SECONDS }} -timeout=10 -rss_limit_mb=2048
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: fuzz-crash-${{ matrix.target }}
+          path: fuzz/artifacts

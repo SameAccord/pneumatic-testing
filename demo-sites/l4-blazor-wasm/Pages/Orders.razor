@@ -1,0 +1,70 @@
+@page "/orders"
+@inject DemoSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Level 4 WASM: Orders</PageTitle>
+
+<div class="card">
+    <h1>Orders</h1>
+    @if (loading)
+    {
+        <p id="loading">Loading orders...</p>
+    }
+    else
+    {
+        <label for="filter">Filter</label>
+        <input id="filter" @bind="filter" @bind:event="oninput" @bind:after="() => page = 0" />
+        <table id="orders">
+            <thead><tr><th>Order</th><th>Customer</th><th>Qty</th><th>Total</th></tr></thead>
+            <tbody>
+                @foreach (var o in Filtered.Skip(page * 15).Take(15))
+                {
+                    <tr class="order-row" data-id="@o.Id" @onclick="() => open = o">
+                        <td>@o.Id</td><td>@o.Customer</td><td>@o.Qty</td><td>@o.Total.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p>
+            <button id="prev" disabled="@(page == 0)" @onclick="() => page--">Previous</button>
+            <span id="page-label">Page @(page + 1) of @Pages</span>
+            <button id="next" disabled="@(page + 1 >= Pages)" @onclick="() => page++">Next</button>
+        </p>
+    }
+</div>
+
+@if (open is not null)
+{
+    <div id="detail-modal" class="modal" role="dialog" aria-modal="true">
+        <div class="card">
+            <h2 id="detail-title">@open.Id</h2>
+            <p id="detail-body">@open.Customer, @open.Qty items</p>
+            <button id="close-detail" @onclick="() => open = null">Close</button>
+        </div>
+    </div>
+}
+
+@code {
+    bool loading = true;
+    string filter = "";
+    int page;
+    Order? open;
+
+    IEnumerable<Order> Filtered => DemoData.Orders.Where(o =>
+        filter.Length == 0
+        || o.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)
+        || o.Customer.Contains(filter, StringComparison.OrdinalIgnoreCase));
+
+    int Pages => Math.Max(1, (Filtered.Count() + 14) / 15);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.User is null)
+        {
+            Nav.NavigateTo("");
+            return;
+        }
+        await Task.Delay(300);
+        loading = false;
+    }
+}

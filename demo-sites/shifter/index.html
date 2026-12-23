@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: shape-shifter (OCR)</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  main { max-width: 1000px; }
+  #bar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #goal { font-size: 1.2em; }
+  #stage { position: relative; width: 960px; height: 540px; overflow: hidden; border: 1px solid #9fb3c8;
+           border-radius: 4px; user-select: none; cursor: crosshair; }
+  #scene { position: absolute; inset: 0; }
+  #scene.changing { animation: shift-in var(--shift-ms, 250ms) ease-out; }
+  @keyframes shift-in { from { opacity: .15; transform: translate(10px, 6px) scale(.98); } to { opacity: 1; transform: none; } }
+  #paint, #layer { position: absolute; inset: 0; }
+  #layer > * { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+               white-space: nowrap; padding: 0; margin: 0; transform-origin: center; }
+  #layer > button { cursor: inherit; }
+  #layer > img { pointer-events: none; }
+  #layer > .caption { pointer-events: none; }
+  #blocker { position: absolute; display: none; align-items: center; justify-content: center; gap: 10px;
+             background: rgba(16, 42, 67, .92); color: #fff; font: 600 18px Georgia, serif; border-radius: 10px; z-index: 5; }
+  #blocker.open { display: flex; }
+  #blocker i { width: 18px; height: 18px; border: 3px solid #fff; border-right-color: transparent; border-radius: 50%;
+               animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #skeleton { position: absolute; inset: 0; display: none; padding: 40px; gap: 18px; flex-direction: column; background: #eef1f4; }
+  #skeleton.open { display: flex; }
+  #skeleton span { display: block; height: 28px; border-radius: 6px; background: linear-gradient(90deg, #d9e2ec, #f0f4f8, #d9e2ec);
+                   background-size: 200% 100%; animation: shimmer 1s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  #counts span { margin-right: 12px; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Shape-shifter</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <p class="muted">For testing screen reading (OCR). The buttons below change their words' look, place, colour, font and size
+      as you click, as the page loads and, on level 3, every few seconds. Some are page buttons, some are drawn on a canvas
+      and some are pictures, so the page itself can't help find them. The look is worked out from the seed, so the same
+      <code>?seed=</code> gives the same screens in the same order. Click the word that <strong>Click</strong> names.</p>
+    <form id="bar" method="get">
+      <span id="goal">Click: <strong id="goal-word" data-goal=""></strong></span>
+      <label class="row">Level
+        <select id="level" name="level">
+          <option value="1">1 calm: page buttons, clear text</option>
+          <option value="2">2 shifting: canvas and pictures, fonts, colours, tilt</option>
+          <option value="3">3 chaos: timed changes, near misses, pop-overs</option>
+        </select></label>
+      <label class="row"><input id="twins" name="twins" type="checkbox" value="1"> Twins: the word twice, captioned</label>
+      <label class="row">Seed <input id="seed" name="seed" type="number" min="1" style="width: 7em"></label>
+      <button id="go" type="submit">Start</button>
+      <button id="pause" type="button">Pause</button>
+    </form>
+    <div id="stage" aria-label="Shape-shifter stage">
+      <div id="scene"><canvas id="paint" width="960" height="540"></canvas><div id="layer"></div></div>
+      <div id="blocker" role="status"><i></i><span>Syncing</span></div>
+      <div id="skeleton" aria-hidden="true"><span style="width: 60%"></span><span style="width: 40%"></span><span style="width: 75%"></span><span style="width: 30%"></span></div>
+    </div>
+    <p id="counts" class="muted"><span id="status"></span><span id="tally"></span></p>
+  </div>
+</main>
+<script src="shifter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

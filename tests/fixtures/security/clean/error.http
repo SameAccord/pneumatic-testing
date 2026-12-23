@@ -1,0 +1,5 @@
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/html; charset=utf-8
+X-Content-Type-Options: nosniff
+
+<html><body><h1>Something went wrong</h1><p>Reference 7f3a. Please try again.</p></body></html>

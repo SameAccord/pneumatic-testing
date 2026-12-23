@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: pop-ups and modals</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  #cookie { position: fixed; inset: 0; background: rgba(16, 42, 67, .6); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+  #cookie .card { width: 100%; max-width: 720px; margin: 0 0 20px; }
+  #cookie[hidden] { display: none; }
+  #second { z-index: 30; } #first { z-index: 20; } #late { z-index: 40; }
+  dialog { border: 1px solid #9fb3c8; border-radius: 8px; padding: 16px; width: 320px; }
+  dialog::backdrop { background: rgba(16, 42, 67, .4); }
+  #toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 6px; }
+  #toasts div { background: #102a43; color: #fff; padding: 8px 12px; border-radius: 6px; }
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 280px; background: #fff; border-left: 1px solid #d9e2ec; padding: 16px; transform: translateX(100%); transition: transform .25s; }
+  #drawer.open { transform: none; }
+  .menu { position: relative; display: inline-block; }
+  .menu ul { position: absolute; list-style: none; margin: 4px 0 0; padding: 4px; background: #fff; border: 1px solid #d9e2ec; border-radius: 6px; min-width: 140px; }
+  .menu li button { width: 100%; text-align: left; background: none; color: inherit; }
+  .tip { position: relative; } .tip [role=tooltip] { position: absolute; top: 120%; left: 0; background: #102a43; color: #fff; padding: 4px 8px; border-radius: 4px; white-space: nowrap; display: none; }
+  .tip:hover [role=tooltip], .tip:focus-within [role=tooltip] { display: block; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Pop-ups and modals</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <h1>Pop-ups and modals</h1>
+    <p class="muted">A cookie banner blocks the page until you choose. A newsletter pop-up opens on its own a little later.
+       Every name here is made up.</p>
+    <div class="row">
+      <button id="open-first">Edit order</button>
+      <button id="open-dialog">Order details</button>
+      <button id="open-drawer">Filters</button>
+      <span class="menu"><button id="menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">Actions</button>
+        <ul id="menu" role="menu" hidden>
+          <li><button role="menuitem" id="menu-archive">Archive</button></li>
+          <li><button role="menuitem" id="menu-print">Print</button></li>
+        </ul></span>
+      <span class="tip"><button id="help" aria-describedby="help-tip">?</button><span role="tooltip" id="help-tip">Orders lock after shipping</span></span>
+    </div>
+    <h2>Browser dialogs</h2>
+    <div class="row">
+      <button id="alert">Show alert</button>
+      <button id="confirm">Delete draft</button>
+      <button id="prompt">Rename</button>
+    </div>
+    <p>Result: <output id="result">nothing yet</output></p>
+    <p>Order name: <strong id="order-name">Spring restock</strong></p>
+    <p>Saved notes: <span id="saved">none</span></p>
+    <p>Toasts shown: <span id="toast-count">0</span></p>
+  </div>
+</main>
+
+<!-- a modal that opens a second modal on top of itself -->
+<div class="overlay" id="first" role="dialog" aria-modal="true" aria-labelledby="first-title">
+  <div class="card">
+    <h2 id="first-title">Edit order</h2>
+    <label for="note">Note</label>
+    <input id="note" value="">
+    <div class="row" style="margin-top:12px">
+      <button id="first-save">Save</button>
+      <button id="first-discount">Add discount</button>
+      <button id="first-close" aria-label="Close">Close</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="second" role="dialog" aria-modal="true" aria-labelledby="second-title">
+  <div class="card">
+    <h2 id="second-title">Add discount</h2>
+    <label for="code">Discount code</label>
+    <input id="code">
+    <p id="code-error" class="error" hidden>That code is not valid.</p>
+    <div class="row" style="margin-top:12px"><button id="second-apply">Apply</button><button id="second-cancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- a native <dialog> with a nested dialog inside -->
+<dialog id="details" aria-labelledby="details-title">
+  <h2 id="details-title">Order details</h2>
+  <p>Order R-00042 has 3 lines.</p>
+  <button id="details-more">Shipping info</button>
+  <button id="details-close">Close</button>
+  <dialog id="shipping" aria-labelledby="shipping-title">
+    <h3 id="shipping-title">Shipping</h3>
+    <p id="shipping-text">Ships by ground in 2 days.</p>
+    <button id="shipping-close">Back</button>
+  </dialog>
+</dialog>
+
+<!-- opens on its own after the page loads -->
+<div class="overlay" id="late" role="dialog" aria-modal="true" aria-labelledby="late-title">
+  <div class="card">
+    <h2 id="late-title">Get our newsletter</h2>
+    <p>Made-up offers, once a month.</p>
+    <button id="late-close">No thanks</button>
+  </div>
+</div>
+
+<!-- blocks the whole page until a choice is made -->
+<div id="cookie" role="dialog" aria-modal="true" aria-labelledby="cookie-title">
+  <div class="card">
+    <h2 id="cookie-title">Cookies</h2>
+    <p>This demo uses no real cookies, but it asks like a real site does.</p>
+    <div class="row"><button id="cookie-accept">Accept all</button><button id="cookie-reject">Reject optional</button></div>
+  </div>
+</div>
+
+<aside id="drawer" aria-label="Filters" aria-hidden="true">
+  <h2>Filters</h2>
+  <label><input type="checkbox" id="only-open"> Open orders only</label>
+  <button id="drawer-close">Done</button>
+</aside>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

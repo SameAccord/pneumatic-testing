@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.0: New order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead">
+  <span class="brand">Order desk</span>
+  <nav aria-label="Main">
+    <a id="nav-orders" href="index.html">Orders</a>
+    <a id="nav-new" href="new.html">New order</a>
+    <a id="nav-reports" href="reports.html">Reports</a>
+  </nav>
+</header>
+<main>
+  <h1>New order</h1>
+  <form id="order-form" action="done.html" method="get">
+    <div class="form-row"><label for="customer">Customer</label><input id="customer" name="customer" required></div>
+    <div class="form-row"><label for="item">Item</label>
+      <select id="item" name="item"><option>Desk lamp</option><option>Office chair</option><option>Cable kit</option></select></div>
+    <div class="form-row"><label for="qty">Quantity</label><input id="qty" name="qty" type="number" min="1" value="1"></div>
+    <button id="save-order" type="submit">Save order</button>
+    <a href="index.html">Cancel</a>
+  </form>
+</main>
+</body>
+</html>

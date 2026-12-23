@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up example for Pneumatic. -->
+<orders unit="4 West" date="2026-12-22">
+  <order id="ORD-1001"><patient>Example, Alice</patient><item>Chest X-ray</item><status>Done</status></order>
+  <order id="ORD-1002"><patient>Sample, Bruno</patient><item>Wound culture</item><status>Pending</status></order>
+  <order id="ORD-1003"><patient>Test, Dana</patient><item>Echocardiogram</item><status>Scheduled</status></order>
+</orders>

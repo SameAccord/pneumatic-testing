@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baseline drill: Order desk 1.0 and 1.1</title>
+<link rel="stylesheet" href="/shared.css">
+<style>.side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } iframe { width: 100%; height: 520px; border: 1px solid #d9e2ec; border-radius: 6px; }</style>
+</head>
+<body>
+<header class="site"><strong>Baseline drill</strong><a href="/">All demo sites</a></header>
+<main>
+  <div class="card">
+    <h1>Order desk, before and after a release</h1>
+    <p>The same small app in two versions. Twelve changes are written down in
+      <a href="CHANGES.md">CHANGES.md</a> (and <a href="changes.json">changes.json</a> for the scoring step).
+      Record the suite on 1.0, run it on 1.1, and see which changes it caught and how.</p>
+    <p class="muted">At <code>/order-desk/</code> the server shows one version (<code>--order-desk</code>), so the
+      tests use the same address for both. Here they sit side by side for people.</p>
+    <div class="side">
+      <div><h2><a id="open-v10" href="v1.0/">Version 1.0</a></h2><iframe title="Version 1.0" src="v1.0/"></iframe></div>
+      <div><h2><a id="open-v11" href="v1.1/">Version 1.1</a></h2><iframe title="Version 1.1" src="v1.1/"></iframe></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

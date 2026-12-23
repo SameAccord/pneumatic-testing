@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: frames and shadow DOM</title>
+<link rel="stylesheet" href="/shared.css">
+<style>iframe { width: 100%; height: 150px; border: 1px solid #d9e2ec; border-radius: 6px; }</style>
+</head>
+<body>
+<header class="site"><strong>Frames and shadow DOM</strong><a href="index.html">Back</a></header>
+<main>
+  <div class="card">
+    <h1>Frames and shadow DOM</h1>
+    <p class="muted">Level 2 has one iframe and one open shadow root. This page goes deeper.</p>
+    <h2>Frame inside a frame</h2>
+    <iframe id="outer" title="Outer frame" src="frame-outer.html"></iframe>
+    <h2>Frame from srcdoc, added late</h2>
+    <div id="late-slot"></div>
+    <h2>Shadow DOM inside shadow DOM</h2>
+    <order-card id="card"></order-card>
+    <h2>Closed shadow root</h2>
+    <p class="muted">Scripts outside can't reach into it; a test has to go through the page as a user would.</p>
+    <sealed-box id="sealed"></sealed-box>
+    <p>Messages from the frames and widgets: <output id="messages">none</output></p>
+  </div>
+</main>
+<script>
+  const say = t => document.getElementById('messages').textContent = t;
+  addEventListener('message', e => { if (e.origin === location.origin || e.origin === 'null') say(String(e.data)); });
+  setTimeout(() => {
+    const f = document.createElement('iframe');
+    f.id = 'late'; f.title = 'Late frame';
+    f.srcdoc = '<body style="font-family:sans-serif"><label>Coupon <input id="coupon"></label> <button id="apply" onclick="parent.postMessage(\'coupon \' + document.getElementById(\'coupon\').value, \'*\')">Apply</button></body>';
+    document.getElementById('late-slot').appendChild(f);
+  }, 800);
+
+  class PriceTag extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = '<span part="price" id="price">$0.00</span> <button id="bump">+1</button>'; }
+    connectedCallback() {
+      let v = 0;
+      this.shadowRoot.getElementById('bump').onclick = () => { v += 1; this.shadowRoot.getElementById('price').textContent = '$' + v.toFixed(2); say('price ' + v); };
+    }
+  }
+  class OrderCard extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = '<div style="border:1px solid #d9e2ec;padding:8px;border-radius:6px"><strong id="name">Order R-00042</strong> <price-tag id="tag"></price-tag></div>'; }
+  }
+  class SealedBox extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: 'closed' });
+      root.innerHTML = '<label>Secret note <input id="note" aria-label="Secret note"></label> <button id="keep">Keep</button>';
+      root.getElementById('keep').onclick = () => say('kept ' + root.getElementById('note').value);
+    }
+  }
+  customElements.define('price-tag', PriceTag);
+  customElements.define('order-card', OrderCard);
+  customElements.define('sealed-box', SealedBox);
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "connections": {
+    "default": "PNEUMATIC_MSSQL",
+    "source": "PNEUMATIC_MSSQL_SOURCE"
+  },
+  "allow_procs": [
+    "dbo.usp_Census",
+    "rpt.usp_DowntimeSummary"
+  ],
+  "defaults": {
+    "timeout": "30s",
+    "lock_timeout": "5s",
+    "transaction": "rollback"
+  },
+  "checks": [
+    {
+      "kind": "proc",
+      "name": "census loads for a unit",
+      "proc": "dbo.usp_Census",
+      "params": { "Unit": "ICU" },
+      "max_time": "2s",
+      "return_status": 0,
+      "result_sets": [
+        {
+          "columns": ["PatientId:int", "Unit:string", "AdmitDate:date"],
+          "min_rows": 1,
+          "not_null": ["PatientId", "Unit"]
+        }
+      ]
+    },
+    {
+      "kind": "proc",
+      "name": "downtime summary report",
+      "proc": "rpt.usp_DowntimeSummary",
+      "max_time": "5s",
+      "result_set_count": 2,
+      "result_sets": [
+        { "columns": ["Unit", "Patients:int"], "min_rows": 1 },
+        { "columns": ["LastSync:datetime"], "rows": 1 }
+      ]
+    },
+    {
+      "kind": "freshness",
+      "name": "last successful sync",
+      "sql": "SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'OK'",
+      "max_age": "15m"
+    },
+    {
+      "kind": "freshness",
+      "name": "newest order (server local time)",
+      "sql": "SELECT MAX(CreatedAt) FROM dbo.Orders",
+      "max_age": "2h",
+      "timezone": "server"
+    },
+    {
+      "kind": "compare",
+      "name": "patients copied from the source",
+      "tolerance": 0,
+      "left": { "connection": "source", "sql": "SELECT COUNT(*) FROM dbo.Patients WHERE Active = 1" },
+      "right": { "sql": "SELECT COUNT(*) FROM dbo.Patients WHERE Active = 1" }
+    },
+    {
+      "kind": "compare",
+      "name": "orders copied (allow 1% in flight)",
+      "tolerance": "1%",
+      "left": { "connection": "source", "sql": "SELECT COUNT(*) FROM dbo.Orders WHERE CreatedAt >= @P1", "params": ["2026-01-01"] },
+      "right": { "sql": "SELECT COUNT(*) FROM dbo.Orders WHERE CreatedAt >= @P1", "params": ["2026-01-01"] }
+    },
+    {
+      "kind": "query",
+      "name": "units are configured",
+      "sql": "SELECT UnitId, Name FROM dbo.Units",
+      "max_time": "1s",
+      "result": { "columns": ["UnitId:int", "Name:string"], "min_rows": 1 }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order desk 1.0: Order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead" data-testid="masthead">
+  <span class="brand">Order desk</span>
+  <nav aria-label="Main">
+    <a id="nav-orders" href="index.html">Orders</a>
+    <a id="nav-new" href="new.html">New order</a>
+    <a id="nav-reports" href="reports.html">Reports</a>
+  </nav>
+</header>
+<main>
+  <h1>Order <span id="order-id"></span></h1>
+  <p class="note">Made-up order details.</p>
+  <div class="tools">
+    <button id="print" type="button" onclick="window.print()">Print</button>
+    <a class="button" id="back" href="index.html">Back to orders</a>
+  </div>
+</main>
+<script>document.getElementById('order-id').textContent = new URLSearchParams(location.search).get('id') || 'ORD-1001';</script>
+</body>
+</html>

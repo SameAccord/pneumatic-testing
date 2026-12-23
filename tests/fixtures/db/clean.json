@@ -1,0 +1,72 @@
+{
+  "allow_procs": [
+    "dbo.usp_Census", "dbo.usp_CensusSummary", "dbo.usp_WritesAudit", "dbo.usp_ReturnsStatus",
+    "dbo.usp_RollsBackItself", "[rpt].[usp_Empty]"
+  ],
+  "defaults": { "timeout": "20s", "lock_timeout": "2s" },
+  "checks": [
+    {
+      "kind": "proc", "name": "census ICU", "proc": "usp_Census",
+      "params": { "@Unit": "ICU", "AdmittedSince": "2020-01-01", "MaxRows": 100 },
+      "max_time": "10s", "return_status": 0, "result_set_count": 1,
+      "result_sets": [ {
+        "columns": ["PatientId:int", "Unit:string", "Name:string", "AdmitDate:date"],
+        "exact_columns": true, "rows": 2, "not_null": ["PatientId", "Unit", "AdmitDate"]
+      } ]
+    },
+    {
+      "kind": "proc", "name": "census summary has two result sets", "proc": "dbo.usp_CensusSummary",
+      "result_set_count": 2,
+      "result_sets": [
+        { "columns": ["Unit:varchar", "Patients:int"], "rows": 2 },
+        { "columns": ["LastSync:datetime2"], "rows": 1, "not_null": ["LastSync"] }
+      ]
+    },
+    {
+      "kind": "proc", "name": "writes are rolled back", "proc": "dbo.usp_WritesAudit",
+      "params": { "Note": "synthetic" },
+      "result_sets": [ { "columns": ["AuditRows:int"], "rows": 1 } ]
+    },
+    {
+      "kind": "proc", "name": "return status is read", "proc": "dbo.usp_ReturnsStatus",
+      "return_status": 3
+    },
+    {
+      "kind": "proc", "name": "own transaction, run as is", "proc": "dbo.usp_RollsBackItself",
+      "transaction": "none", "result_sets": [ { "rows": 1 } ]
+    },
+    {
+      "kind": "proc", "name": "empty result set keeps its columns", "proc": "rpt.usp_Empty",
+      "result_sets": [ { "columns": ["Id:int", "Label:nvarchar"], "rows": 0 } ]
+    },
+    {
+      "kind": "query", "name": "query with a parameter",
+      "sql": "SELECT PatientId FROM dbo.Patients WHERE Unit = @P1", "params": ["ICU"],
+      "max_time": "10s", "result": { "columns": ["PatientId:int"], "rows": 2 }
+    },
+    {
+      "kind": "freshness", "name": "last OK sync, UTC column",
+      "sql": "SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'OK'", "max_age": "15m"
+    },
+    {
+      "kind": "freshness", "name": "last OK sync, server-local column",
+      "sql": "SELECT MAX(FinishedLocal) FROM dbo.SyncLog WHERE Status = 'OK'", "max_age": "15m",
+      "timezone": "server"
+    },
+    {
+      "kind": "freshness", "name": "last OK sync, datetimeoffset column",
+      "sql": "SELECT MAX(FinishedOffset) FROM dbo.SyncLog WHERE Status = @P1", "params": ["OK"],
+      "max_age": "15m"
+    },
+    {
+      "kind": "compare", "name": "copy within one patient", "tolerance": 1,
+      "left": { "sql": "SELECT COUNT(*) FROM dbo.Patients" },
+      "right": { "sql": "SELECT COUNT(*) FROM dbo.PatientsCopy" }
+    },
+    {
+      "kind": "compare", "name": "copied name matches",
+      "left": { "sql": "SELECT Name FROM dbo.Patients WHERE PatientId = @P1", "params": [1] },
+      "right": { "sql": "SELECT Name FROM dbo.PatientsCopy WHERE PatientId = @P1", "params": [1] }
+    }
+  ]
+}

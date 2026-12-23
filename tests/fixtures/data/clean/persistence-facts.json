@@ -1,0 +1,31 @@
+{
+  "page_url": "https://app.example.test/statement",
+  "history": [
+    "https://app.example.test/",
+    "https://app.example.test/statement"
+  ],
+  "requests": [
+    {
+      "url": "https://cdn.analytics.example.net/pixel.gif",
+      "referer": "https://app.example.test/"
+    }
+  ],
+  "indexed_db": [
+    {
+      "db": "app-cache",
+      "store": "settings",
+      "key": "theme",
+      "text": "{\"theme\":\"dark\"}"
+    }
+  ],
+  "responses": [
+    {
+      "url": "https://app.example.test/api/profile",
+      "resource_type": "XHR",
+      "cache_control": "no-store",
+      "pragma": "no-cache",
+      "expires": "0",
+      "body": "{\"name\":\"Avery Stone\",\"ssn\":\"123-45-6789\",\"phone\":\"(555) 010-0142\"}"
+    }
+  ]
+}

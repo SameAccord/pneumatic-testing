@@ -1,0 +1,12 @@
+{
+  "connection": "PNEUMATIC_MSSQL",
+  "query": "SELECT UserName AS [user], PatientId AS patient, Action AS action, EventUtc AS at, Workstation AS workstation FROM dbo.AccessAudit WHERE EventUtc >= @P1",
+  "clock": "utc",
+  "wait": "5s",
+  "skew": "2s",
+  "actions": {
+    "view": "PatientViewed",
+    "print": "PatientPrinted",
+    "export": "PatientExported"
+  }
+}

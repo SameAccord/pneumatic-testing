@@ -1,0 +1,8 @@
+[
+  { "check": "visible", "target": "#export" },
+  { "check": "inside", "target": "#export", "container": ".toolbar" },
+  { "check": "position", "target": "#orders", "relation": "below", "other": "#summary" },
+  { "check": "no_overlap", "targets": [".badge", "#summary"] },
+  { "check": "not_clipped", "target": "#orders td" },
+  { "check": "in_viewport", "target": ".toolbar" }
+]

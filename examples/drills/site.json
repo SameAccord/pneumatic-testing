@@ -1,0 +1,79 @@
+{
+  "name": "ward board (lab)",
+  "app": "https://downtime.lab.example.org/board",
+  "allow_origins": ["*.lab.example.org"],
+  "connections": {
+    "default": "PNEUMATIC_MSSQL",
+    "admin": "PNEUMATIC_MSSQL_ADMIN",
+    "sql02": "PNEUMATIC_MSSQL_SQL02",
+    "sql01": "PNEUMATIC_MSSQL_SQL01"
+  },
+  "browser": { "storage_state": "drill-login.json" },
+  "probe": {
+    "data": "#census",
+    "as_of": { "selector": "#as-of", "attribute": "datetime", "max_age": "2m" },
+    "max_unchanged": "15m",
+    "error_selectors": [".offline-banner", ".stale-warning"]
+  },
+  "proxies": [
+    { "name": "sql", "control": "http://web01.lab.example.org:14339", "token_env": "PNEUMATIC_DRILL_TOKEN" }
+  ],
+  "defaults": { "sample_every": "5s", "recover_within": "3m", "observe": "30s" },
+  "scenarios": [
+    { "name": "SQL connection cut mid-session",
+      "fault": { "kind": "proxy", "proxy": "sql", "action": "cut" } },
+    { "name": "SQL Server unreachable for 3 minutes",
+      "fault": { "kind": "proxy", "proxy": "sql", "action": "blackhole", "for": "3m" } },
+    { "name": "SQL Server refusing connections",
+      "fault": { "kind": "proxy", "proxy": "sql", "action": "refuse", "for": "2m" } },
+    { "name": "slow SQL link",
+      "fault": { "kind": "proxy", "proxy": "sql", "action": "latency", "latency": "800ms", "jitter": "300ms", "for": "3m" } },
+    { "name": "lossy SQL link",
+      "fault": { "kind": "proxy", "proxy": "sql", "action": "loss", "percent": 5, "for": "3m" } },
+    { "name": "app sessions killed on SQL Server",
+      "fault": { "kind": "sql_kill", "connection": "admin", "program_name": "DowntimeApp" } },
+    { "name": "IIS app pool recycled",
+      "fault": { "kind": "iis_recycle", "app_pool": "Downtime", "computer": "web01.lab.example.org" } },
+    { "name": "Blazor live connection dropped",
+      "fault": { "kind": "drop_live_connection" } },
+    { "name": "workstation offline for 2 minutes",
+      "fault": { "kind": "offline", "for": "2m" } },
+    { "name": "ward wifi",
+      "fault": { "kind": "network", "network": "hospital-wifi", "for": "3m" } },
+    { "name": "Always On failover to SQL02",
+      "fault": { "kind": "sql_failover", "connection": "sql02", "availability_group": "AG-Downtime", "fail_back": "sql01" },
+      "recover_within": "5m",
+      "data_checks": [
+        { "name": "census rows", "connection": "default", "sql": "SELECT COUNT(*) FROM dbo.Census" },
+        { "name": "last sync", "connection": "default", "sql": "SELECT MAX(FinishedUtc) FROM dbo.SyncLog WHERE Status = 'OK'" }
+      ] }
+  ],
+  "shift": {
+    "hours": 12,
+    "speed": 60,
+    "start": "2026-12-16T19:00:00",
+    "sample_every": "15m",
+    "actions": [
+      { "every": "20m", "click": "#refresh" },
+      { "every": "2h", "goto": "/board" }
+    ],
+    "limits": { "heap_growth_mb": 50, "dom_growth": 5000, "browser_growth_mb": 300, "max_reconnects": 2 },
+    "server": {
+      "metrics_url": "http://web01.lab.example.org:9464/metrics",
+      "metrics": ["aspnetcore_components_circuit_active_circuits"],
+      "max_growth": { "aspnetcore_components_circuit_active_circuits": 1 }
+    }
+  },
+  "restore": {
+    "connection": "admin",
+    "source_database": "Downtime",
+    "target_database": "Downtime_restore_drill",
+    "max_backup_age": "26h",
+    "db_checks": "examples/db_checks.json",
+    "point_app": {
+      "run": ["powershell", "-NoProfile", "-File", "scripts/point-app.ps1", "-Database", "{database}"],
+      "restore": ["powershell", "-NoProfile", "-File", "scripts/point-app.ps1", "-Database", "{database}"],
+      "settle": "30s"
+    }
+  }
+}

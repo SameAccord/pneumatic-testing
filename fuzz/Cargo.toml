@@ -1,0 +1,76 @@
+# cargo-fuzz targets for pneumatic's parsers (see README.md). Its own workspace: building
+# pneumatic never needs nightly or libFuzzer.
+[package]
+name = "pneumatic-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+pneumatic = { path = "..", default-features = false, features = ["monitor"] }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "webdriver_request"
+path = "fuzz_targets/webdriver_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "webdriver_route"
+path = "fuzz_targets/webdriver_route.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "webdriver_capabilities"
+path = "fuzz_targets/webdriver_capabilities.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "har"
+path = "fuzz_targets/har.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "codegen_convert"
+path = "fuzz_targets/codegen_convert.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "selector"
+path = "fuzz_targets/selector.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "data_formats"
+path = "fuzz_targets/data_formats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "monitor_config"
+path = "fuzz_targets/monitor_config.rs"
+test = false
+doc = false
+bench = false

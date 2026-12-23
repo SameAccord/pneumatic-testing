@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sales report</title>
+<link rel="stylesheet" href="/shared.css">
+<style>td.num, th.num { text-align: right; } @media print { header.site, .no-print { display: none; } }</style>
+</head>
+<body>
+<header class="site"><strong>Files</strong><a href="index.html">Back to files</a></header>
+<main>
+  <div class="card">
+    <h1>Sales report</h1>
+    <p>Orders: <strong id="order-count"></strong></p>
+    <p>Total: <strong id="total"></strong></p>
+    <table id="report">
+      <thead><tr><th>Order</th><th>Customer</th><th>Region</th><th class="num">Amount</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="no-print"><a id="report-pdf" href="/download/report.pdf">Download this report as PDF</a></p>
+  </div>
+</main>
+<script>
+  // Same rows as /download/report.pdf, so a test can compare the page with the PDF.
+  fetch('/api/files').then(r => r.json()).then(m => {
+    const body = document.querySelector('#report tbody');
+    let cents = 0;
+    for (const r of m.rows) {
+      const tr = document.createElement('tr');
+      for (const k of ['Order', 'Customer', 'Region', 'Amount']) {
+        const td = document.createElement('td'); td.textContent = r[k]; if (k === 'Amount') td.className = 'num'; tr.appendChild(td);
+      }
+      body.appendChild(tr);
+      cents += Math.round(Number(String(r.Amount).replace(/[^0-9.-]/g, '')) * 100);
+    }
+    document.getElementById('order-count').textContent = m.rows.length;
+    document.getElementById('total').textContent = (cents / 100).toFixed(2);
+    document.body.dataset.ready = 'true';
+  });
+</script>
+</body>
+</html>

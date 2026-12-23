@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: widgets</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  [role=tablist] { display: flex; gap: 4px; border-bottom: 1px solid #d9e2ec; }
+  [role=tab] { background: none; color: #334e68; border-radius: 6px 6px 0 0; }
+  [role=tab][aria-selected=true] { background: #2f80ed; color: #fff; }
+  [role=tabpanel] { padding: 12px 0; }
+  .acc button { width: 100%; text-align: left; }
+  .switch { width: 48px; height: 26px; border-radius: 13px; background: #9fb3c8; position: relative; padding: 0; }
+  .switch[aria-checked=true] { background: #0e7c3a; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: left .15s; }
+  .switch[aria-checked=true]::after { left: 25px; }
+  .stars button { background: none; color: #9fb3c8; font-size: 22px; padding: 0 2px; }
+  .stars button.on { color: #f2994a; }
+  .slides { position: relative; height: 90px; overflow: hidden; border: 1px solid #d9e2ec; border-radius: 6px; }
+  .slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.2em; }
+  .slide[hidden] { display: none; }
+  [role=tree] ul { list-style: none; padding-left: 18px; }
+  [role=treeitem] > span { cursor: pointer; }
+  [role=treeitem][aria-expanded=false] > ul { display: none; }
+  .combo ul { list-style: none; margin: 0; padding: 0; border: 1px solid #d9e2ec; max-height: 140px; overflow: auto; }
+  .combo li[aria-selected=true] { background: #d9e2ec; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Widgets</strong><a href="/">All demo sites</a> <a href="index.html">Charts</a></header>
+<main>
+  <div class="card">
+    <h1>Widgets</h1>
+
+    <h2>Tabs</h2>
+    <div role="tablist" aria-label="Order sections">
+      <button role="tab" id="tab-summary" aria-selected="true" aria-controls="panel-summary">Summary</button>
+      <button role="tab" id="tab-lines" aria-selected="false" aria-controls="panel-lines" tabindex="-1">Lines</button>
+      <button role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" tabindex="-1">History</button>
+    </div>
+    <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">Order R-00042, 3 lines, $129.50.</div>
+    <div role="tabpanel" id="panel-lines" aria-labelledby="tab-lines" hidden>Widget A x2, Widget B x1</div>
+    <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>Created, paid, shipped.</div>
+
+    <h2>Accordion</h2>
+    <div class="acc">
+      <h3><button aria-expanded="false" aria-controls="acc-1" id="acc-1-btn">Shipping</button></h3>
+      <div id="acc-1" hidden>Ground, 2 days.</div>
+      <h3><button aria-expanded="false" aria-controls="acc-2" id="acc-2-btn">Returns</button></h3>
+      <div id="acc-2" hidden>30 days, unopened.</div>
+    </div>
+
+    <h2>Toggle, slider, date, colour</h2>
+    <div class="row">
+      <span id="notify-label">Email updates</span>
+      <button class="switch" role="switch" aria-checked="false" aria-labelledby="notify-label" id="notify"></button>
+      <label for="qty">Quantity</label><input id="qty" type="range" min="1" max="10" value="3"><output id="qty-out">3</output>
+      <label for="ship-date">Ship date</label><input id="ship-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-06-15">
+      <label for="tag-color">Tag</label><input id="tag-color" type="color" value="#2f80ed">
+    </div>
+
+    <h2>Rating</h2>
+    <div class="stars" role="radiogroup" aria-label="Rating" id="rating">
+      <button role="radio" aria-checked="false" aria-label="1 star">★</button><button role="radio" aria-checked="false" aria-label="2 stars">★</button><button role="radio" aria-checked="false" aria-label="3 stars">★</button><button role="radio" aria-checked="false" aria-label="4 stars">★</button><button role="radio" aria-checked="false" aria-label="5 stars">★</button>
+    </div>
+    <p>Rating: <output id="rating-out">none</output></p>
+
+    <h2>Carousel</h2>
+    <div class="slides" aria-roledescription="carousel" aria-label="Featured">
+      <div class="slide" aria-roledescription="slide" aria-label="1 of 3">Spring sale</div>
+      <div class="slide" aria-roledescription="slide" aria-label="2 of 3" hidden>Free shipping</div>
+      <div class="slide" aria-roledescription="slide" aria-label="3 of 3" hidden>New colours</div>
+    </div>
+    <div class="row"><button id="slide-prev" aria-label="Previous slide">‹</button><span id="slide-pos">1 / 3</span><button id="slide-next" aria-label="Next slide">›</button><button id="slide-play">Play</button></div>
+
+    <h2>Tree</h2>
+    <ul role="tree" aria-label="Catalogue" id="tree">
+      <li role="treeitem" aria-expanded="false"><span>Hardware</span>
+        <ul role="group"><li role="treeitem"><span>Bolts</span></li><li role="treeitem"><span>Nuts</span></li></ul></li>
+      <li role="treeitem" aria-expanded="false"><span>Paint</span>
+        <ul role="group"><li role="treeitem"><span>Gloss</span></li><li role="treeitem"><span>Matte</span></li></ul></li>
+    </ul>
+    <p>Selected: <output id="tree-out">none</output></p>
+
+    <h2>Autocomplete</h2>
+    <div class="combo">
+      <label for="city">City</label>
+      <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-list" autocomplete="off">
+      <ul id="city-list" role="listbox" hidden></ul>
+    </div>
+    <p>Chosen city: <output id="city-out">none</output></p>
+  </div>
+</main>
+<script>
+  const $ = s => document.querySelector(s);
+  // tabs with arrow keys
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function pick(t) {
+    for (const x of tabs) {
+      const on = x === t;
+      x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    }
+    t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.onclick = () => pick(t);
+    t.onkeydown = e => {
+      if (e.key === 'ArrowRight') pick(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') pick(tabs[(i + tabs.length - 1) % tabs.length]);
+    };
+  });
+  // accordion
+  for (const b of document.querySelectorAll('.acc button')) b.onclick = () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open);
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  };
+  // switch, range
+  $('#notify').onclick = () => $('#notify').setAttribute('aria-checked', $('#notify').getAttribute('aria-checked') !== 'true');
+  $('#qty').oninput = () => $('#qty-out').textContent = $('#qty').value;
+  // rating
+  const stars = [...document.querySelectorAll('#rating button')];
+  stars.forEach((s, i) => s.onclick = () => {
+    stars.forEach((x, j) => { x.classList.toggle('on', j <= i); x.setAttribute('aria-checked', j === i); });
+    $('#rating-out').textContent = `${i + 1} of 5`;
+  });
+  // carousel
+  const slides = [...document.querySelectorAll('.slide')];
+  let at = 0, play = null;
+  const show = n => { at = (n + slides.length) % slides.length; slides.forEach((s, i) => s.hidden = i !== at); $('#slide-pos').textContent = `${at + 1} / ${slides.length}`; };
+  $('#slide-prev').onclick = () => show(at - 1);
+  $('#slide-next').onclick = () => show(at + 1);
+  $('#slide-play').onclick = () => {
+    if (play) { clearInterval(play); play = null; $('#slide-play').textContent = 'Play'; }
+    else { play = setInterval(() => show(at + 1), 1000); $('#slide-play').textContent = 'Pause'; }
+  };
+  // tree
+  for (const item of document.querySelectorAll('[role=treeitem]')) {
+    item.firstElementChild.onclick = e => {
+      e.stopPropagation();
+      if (item.hasAttribute('aria-expanded')) item.setAttribute('aria-expanded', item.getAttribute('aria-expanded') !== 'true');
+      else $('#tree-out').textContent = item.textContent.trim();
+    };
+  }
+  // autocomplete
+  const CITIES = ['Austin', 'Boston', 'Chicago', 'Dallas', 'Denver', 'Detroit', 'Houston', 'Seattle'];
+  $('#city').oninput = () => {
+    const q = $('#city').value.toLowerCase();
+    const hits = q ? CITIES.filter(c => c.toLowerCase().startsWith(q)) : [];
+    const list = $('#city-list');
+    list.replaceChildren(...hits.map(c => { const li = document.createElement('li'); li.role = 'option'; li.textContent = c; li.onclick = () => choose(c); return li; }));
+    list.hidden = !hits.length;
+    $('#city').setAttribute('aria-expanded', String(!!hits.length));
+  };
+  function choose(c) { $('#city').value = c; $('#city-list').hidden = true; $('#city').setAttribute('aria-expanded', 'false'); $('#city-out').textContent = c; }
+  $('#city').onkeydown = e => {
+    if (e.key === 'Enter') { const first = $('#city-list li'); if (first) choose(first.textContent); }
+  };
+</script>
+</body>
+</html>

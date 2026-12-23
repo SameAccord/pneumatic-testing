@@ -1,0 +1,201 @@
+name: Demo sites and memory baselines
+
+# Runs the demo-site flows (demo-sites/, made-up data only) in each browser and keeps the
+# results, the memory report and a screenshot of every site as an artifact. A browser failing
+# a flow is a finding, not a broken build: each leg records what passed and what failed.
+# Lightpanda is a trial channel and never a default; see docs/low-memory.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "demo-sites/**"
+      - "src/**"
+      - "pneumatic_test/**"
+      - "examples/demo_server.rs"
+      - ".github/workflows/demo-sites.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # pinned trial build of Lightpanda, from its official GitHub releases only
+  LIGHTPANDA_VERSION: "1.0.8"
+  LIGHTPANDA_SHA256: "7352e539aa1e2f86355a1e29f07c93f39567302f183f0bc2ec36ffc6f1792eaa"
+
+jobs:
+  sites:
+    name: Demo sites (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chrome
+            browser: chrome
+            args: ""
+          - name: chrome low-memory
+            browser: chrome
+            args: "--low-memory"
+          - name: msedge
+            browser: msedge
+            args: ""
+          - name: msedge low-memory
+            browser: msedge
+            args: "--low-memory"
+          - name: headless-shell low-memory
+            browser: chromium-headless-shell
+            args: "--low-memory"
+          - name: lightpanda
+            browser: lightpanda
+            args: "--workers 1"
+    steps:
+      # This repository uses SHA-256 object names. actions/checkout clones as SHA-1 and then
+      # fails with "couldn't find remote ref <64-hex sha>", so check out with git directly.
+      # The token is sent for the fetch only and not stored in the clone.
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} -eq 64 ] && echo sha256 || echo sha1)" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          if [ -n "$TOKEN" ]; then
+            auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            set -- -c "http.extraheader=AUTHORIZATION: basic $auth"
+          fi
+          git "$@" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format='checked out %H %s'
+      # the version in rust-toolchain.toml (with rustfmt and clippy)
+      - name: Rust toolchain
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: |
+          cargo build --release --example demo_server --example memory_table
+          cargo build --release -p pneumatic_test --example demo_sites
+
+      - name: Publish the Blazor WebAssembly demo
+        id: wasm
+        continue-on-error: true
+        run: dotnet publish demo-sites/l4-blazor-wasm -c Release -o target/demo-wasm
+      - name: Start the Blazor Server demo
+        id: server
+        continue-on-error: true
+        run: |
+          dotnet build -c Release demo-sites/l4-blazor-server
+          nohup dotnet run -c Release --no-build --project demo-sites/l4-blazor-server \
+            --urls http://127.0.0.1:5101 > blazor-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:5101/health; then
+              # the page is no use without its script
+              curl -sf -o /dev/null http://127.0.0.1:5101/_framework/blazor.web.js && exit 0
+              echo "the Blazor Server demo started but does not serve blazor.web.js" >&2
+              cat blazor-server.log >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "the Blazor Server demo did not start" >&2
+          cat blazor-server.log >&2
+          exit 1
+      - name: Start the demo sites
+        run: |
+          if [ "${{ steps.wasm.outcome }}" = success ]; then
+            wasm="--wasm target/demo-wasm/wwwroot"
+          fi
+          nohup ./target/release/examples/demo_server 127.0.0.1:8098 $wasm > demo-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8098/api/health && exit 0
+            sleep 1
+          done
+          echo "the demo server did not start" >&2
+          exit 1
+
+      # Playwright has no headless-shell build for this runner's Ubuntu, so take it from Google's
+      # Chrome for Testing downloads (the Stable channel), the same build Playwright repackages.
+      - name: Install chrome-headless-shell (Chrome for Testing)
+        if: matrix.browser == 'chromium-headless-shell'
+        run: |
+          json=$(curl -fsSL https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json)
+          version=$(echo "$json" | jq -r '.channels.Stable.version')
+          url=$(echo "$json" | jq -r '.channels.Stable.downloads."chrome-headless-shell"[] | select(.platform=="linux64") | .url')
+          case "$url" in
+            https://storage.googleapis.com/chrome-for-testing-public/*) ;;
+            *) echo "unexpected download address: $url" >&2; exit 1 ;;
+          esac
+          echo "chrome-headless-shell $version"
+          mkdir -p "$RUNNER_TEMP/cft" && cd "$RUNNER_TEMP/cft"
+          curl -fsSL -o shell.zip "$url"
+          unzip -q shell.zip
+          exe="$RUNNER_TEMP/cft/chrome-headless-shell-linux64/chrome-headless-shell"
+          test -x "$exe"
+          echo "BROWSER_ARGS=--executable $exe" >> "$GITHUB_ENV"
+      - name: Install Lightpanda (pinned, checksum checked)
+        if: matrix.browser == 'lightpanda'
+        run: |
+          mkdir -p "$RUNNER_TEMP/lightpanda"
+          f="$RUNNER_TEMP/lightpanda/lightpanda"
+          curl -fsSL -o "$f" \
+            "https://github.com/lightpanda-io/browser/releases/download/${LIGHTPANDA_VERSION}/lightpanda-x86_64-linux"
+          echo "${LIGHTPANDA_SHA256}  $f" | sha256sum -c -
+          chmod +x "$f"
+          echo "PNEUMATIC_LIGHTPANDA=$f" >> "$GITHUB_ENV"
+          LIGHTPANDA_DISABLE_TELEMETRY=true "$f" version || true
+
+      - name: Run the demo-site flows
+        id: run
+        env:
+          PNEUMATIC_DEMO_SHOTS: test-results/shots
+          PNEUMATIC_DEMO_BLAZOR_SERVER: ${{ steps.server.outcome == 'success' && 'http://127.0.0.1:5101' || '' }}
+          PNEUMATIC_DEMO_BLAZOR_WASM: ${{ steps.wasm.outcome == 'success' && '1' || '' }}
+        run: |
+          set +e
+          ./target/release/examples/demo_sites --base-url http://127.0.0.1:8098 \
+            ${BROWSER_ARGS:---browser ${{ matrix.browser }}} --no-sandbox ${{ matrix.args }} \
+            --retries 1 --history none --config none --trace retain-on-failure \
+            --output test-results --json test-results/results.json \
+            --junit test-results/junit.xml
+          code=$?
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          echo "the flows ended with exit code $code"
+          exit 0
+      - name: Summary
+        if: always()
+        run: |
+          ./target/release/examples/memory_table --title "${{ matrix.name }}" \
+            --results test-results/results.json --memory test-results/memory.json \
+            >> "$GITHUB_STEP_SUMMARY" || true
+      # The same numbers in the job log, which the API serves even where artifact downloads
+      # are blocked. The first leg also prints its screenshots, base64-encoded between markers.
+      - name: Print the results
+        if: always()
+        run: |
+          ./target/release/examples/memory_table --title "${{ matrix.name }}" \
+            --results test-results/results.json --memory test-results/memory.json || true
+          echo "--- blazor-server.log (last 30 lines)"
+          tail -n 30 blazor-server.log 2>/dev/null || true
+          if [ "${{ strategy.job-index }}" = 0 ] && [ -d test-results/shots ]; then
+            for f in test-results/shots/*.png; do
+              echo "=== SHOT $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1)"
+              base64 -w 0 "$f"; echo
+              echo "=== END"
+            done
+          fi
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: demo-sites-${{ strategy.job-index }}-${{ matrix.browser }}
+          path: |
+            test-results/
+            demo-server.log
+            blazor-server.log
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,79 @@
+@* Record search screen. Rendering is delayed and a loading overlay covers the page while a
+   search runs, like a real app talking to its database, so auto-wait has something to do. *@
+
+<h1>Downtime records</h1>
+
+@if (!signedIn)
+{
+    <form id="signin-form" @onsubmit="SignIn">
+        <label for="username">User name</label>
+        <input id="username" @bind="username" @bind:event="oninput" autocomplete="username" />
+        <button id="signin" type="submit" disabled="@string.IsNullOrWhiteSpace(username)">Sign in</button>
+    </form>
+}
+else
+{
+    <p id="whoami">Signed in as @username</p>
+    <form id="search-form" @onsubmit="Search">
+        <label for="record">Record number</label>
+        <input id="record" @bind="recordId" @bind:event="oninput" placeholder="Record ID" />
+        <button id="go" type="submit" disabled="@string.IsNullOrWhiteSpace(recordId)">Search</button>
+    </form>
+
+    @if (loading)
+    {
+        <div id="overlay">Loading...</div>
+    }
+
+    @if (result is not null)
+    {
+        <section id="result" data-testid="result">
+            <dl>
+                <dt>Name</dt><dd class="name">@result.Name</dd>
+                <dt>Record</dt><dd class="id">@result.Id</dd>
+                <dt>Last visit</dt><dd class="visit">@result.Visit</dd>
+            </dl>
+            <button id="details" @onclick="() => Windows.OpenDetails(result.Id)">Open details window</button>
+        </section>
+    }
+    else if (notFound)
+    {
+        <p id="not-found" role="alert">No record @recordId</p>
+    }
+
+    <h2>Recent records</h2>
+    <table id="recent">
+        <thead><tr><th>Record</th><th>Name</th><th>Last visit</th><th>Amount</th></tr></thead>
+        <tbody>
+            @foreach (var r in Records.All)
+            {
+                <tr><td>@r.Id</td><td>@r.Name</td><td>@r.Visit</td><td>@r.Amount</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <p><button id="crash" @onclick="Windows.Crash">Simulate a crash</button></p>
+}
+
+@code {
+    string username = "";
+    string recordId = "";
+    bool signedIn;
+    bool loading;
+    bool notFound;
+    Rec? result;
+
+    void SignIn() => signedIn = !string.IsNullOrWhiteSpace(username);
+
+    async Task Search()
+    {
+        loading = true;
+        result = null;
+        notFound = false;
+        StateHasChanged();
+        await Task.Delay(400);
+        result = Records.Find(recordId);
+        notFound = result is null;
+        loading = false;
+    }
+}

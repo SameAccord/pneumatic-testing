@@ -1,0 +1,108 @@
+@page "/grid"
+@inject DemoSession Session
+@inject DemoData Data
+@inject NavigationManager Nav
+
+<PageTitle>Level 4: Orders</PageTitle>
+
+<div class="card">
+    <h1>Orders</h1>
+    @if (loading)
+    {
+        <p id="loading">Loading orders...</p>
+    }
+    else
+    {
+        <label for="filter">Filter</label>
+        <input id="filter" @bind="filter" @bind:event="oninput" @bind:after="ResetPage" placeholder="Order or customer" />
+        <table id="orders">
+            <thead>
+                <tr>
+                    <th><button class="link" id="sort-id" @onclick='() => Sort("id")'>Order</button></th>
+                    <th><button class="link" id="sort-customer" @onclick='() => Sort("customer")'>Customer</button></th>
+                    <th>Status</th>
+                    <th><button class="link" id="sort-total" @onclick='() => Sort("total")'>Total</button></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in PageRows)
+                {
+                    <tr class="order-row" data-id="@o.Id" @onclick="() => Open(o)">
+                        <td>@o.Id</td>
+                        <td>@o.Customer</td>
+                        <td>@o.Status</td>
+                        <td>@o.Total.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p>
+            <button id="prev" disabled="@(page == 0)" @onclick="() => page--">Previous</button>
+            <span id="page-label">Page @(page + 1) of @Pages</span>
+            <button id="next" disabled="@(page + 1 >= Pages)" @onclick="() => page++">Next</button>
+            <span id="match-count" class="muted">@Filtered.Count() orders</span>
+        </p>
+    }
+</div>
+
+@if (open is not null)
+{
+    <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <div class="card">
+            <h2 id="detail-title">@open.Id</h2>
+            <p id="detail-body">@open.Customer, @open.Qty items, placed @open.Placed.ToString("yyyy-MM-dd")</p>
+            <button id="close-detail" @onclick="() => open = null">Close</button>
+        </div>
+    </div>
+}
+
+@code {
+    const int PageSize = 20;
+    bool loading = true;
+    string filter = "";
+    string sortKey = "id";
+    bool asc = true;
+    int page;
+    Order? open;
+
+    IEnumerable<Order> Filtered => Data.Orders.Where(o =>
+        filter.Length == 0
+        || o.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)
+        || o.Customer.Contains(filter, StringComparison.OrdinalIgnoreCase));
+
+    IEnumerable<Order> Sorted => (sortKey, asc) switch
+    {
+        ("customer", true) => Filtered.OrderBy(o => o.Customer).ThenBy(o => o.Id),
+        ("customer", false) => Filtered.OrderByDescending(o => o.Customer).ThenBy(o => o.Id),
+        ("total", true) => Filtered.OrderBy(o => o.Total).ThenBy(o => o.Id),
+        ("total", false) => Filtered.OrderByDescending(o => o.Total).ThenBy(o => o.Id),
+        (_, true) => Filtered.OrderBy(o => o.Id),
+        _ => Filtered.OrderByDescending(o => o.Id),
+    };
+
+    IEnumerable<Order> PageRows => Sorted.Skip(page * PageSize).Take(PageSize);
+    int Pages => Math.Max(1, (Filtered.Count() + PageSize - 1) / PageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.User is null)
+        {
+            Nav.NavigateTo("");
+            return;
+        }
+        // data arrives a little after the page, like a database call
+        await Task.Delay(400);
+        loading = false;
+    }
+
+    void Sort(string key)
+    {
+        asc = sortKey == key ? !asc : true;
+        sortKey = key;
+        page = 0;
+    }
+
+    void ResetPage() => page = 0;
+
+    void Open(Order o) => open = o;
+}

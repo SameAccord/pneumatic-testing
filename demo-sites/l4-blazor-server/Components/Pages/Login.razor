@@ -1,0 +1,37 @@
+@page "/"
+@inject DemoSession Session
+@inject NavigationManager Nav
+
+<PageTitle>Level 4: Sign in</PageTitle>
+
+<div class="card">
+    <h1>Sign in</h1>
+    <label for="username">User name</label>
+    <input id="username" @bind="user" @bind:event="oninput" autocomplete="off" />
+    <label for="password">Password</label>
+    <input id="password" type="password" @bind="pass" @bind:event="oninput" />
+    <p id="signin-error" class="error" role="alert">@error</p>
+    <button id="signin" @onclick="SignIn">Sign in</button>
+    <p class="muted">Demo account: demo / demo-pass</p>
+</div>
+
+@code {
+    string user = "";
+    string pass = "";
+    string error = "";
+
+    async Task SignIn()
+    {
+        // a short server round trip, like a real sign-in
+        await Task.Delay(250);
+        if (user.Trim() == "demo" && pass == "demo-pass")
+        {
+            Session.User = user.Trim();
+            Nav.NavigateTo("grid");
+        }
+        else
+        {
+            error = "Wrong user name or password";
+        }
+    }
+}

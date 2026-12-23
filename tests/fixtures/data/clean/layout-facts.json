@@ -1,0 +1,110 @@
+{
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+  },
+  "elements": {
+    "#export": [
+      {
+        "rect": {
+          "x": 24,
+          "y": 120,
+          "w": 96,
+          "h": 32
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#export"
+      }
+    ],
+    ".toolbar": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 112,
+          "w": 600,
+          "h": 48
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "div.toolbar"
+      }
+    ],
+    "#orders": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 176,
+          "w": 900,
+          "h": 220
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#orders"
+      }
+    ],
+    "#summary": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 56,
+          "w": 400,
+          "h": 48
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#summary"
+      }
+    ],
+    ".badge": [
+      {
+        "rect": {
+          "x": 260,
+          "y": 16,
+          "w": 70,
+          "h": 24
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "h1 > span.badge"
+      }
+    ],
+    "#orders td": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 216,
+          "w": 150,
+          "h": 36
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#orders > tbody > tr:nth-of-type(1) > td:nth-of-type(1)"
+      },
+      {
+        "rect": {
+          "x": 166,
+          "y": 216,
+          "w": 150,
+          "h": 36
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#orders > tbody > tr:nth-of-type(1) > td:nth-of-type(2)"
+      },
+      {
+        "rect": {
+          "x": 316,
+          "y": 216,
+          "w": 150,
+          "h": 36
+        },
+        "visible": true,
+        "text_overflow": false,
+        "path": "#orders > tbody > tr:nth-of-type(1) > td:nth-of-type(3)"
+      }
+    ]
+  }
+}

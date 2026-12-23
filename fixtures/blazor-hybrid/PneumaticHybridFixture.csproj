@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- A small Blazor Hybrid (BlazorWebView in WinForms) app with synthetic data, used to test
+       pneumatic's desktop attach (src/desktop.rs). Windows only. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PneumaticHybridFixture</RootNamespace>
+    <AssemblyName>PneumaticHybridFixture</AssemblyName>
+    <!-- this repository uses SHA-256 commit ids, which SourceLink does not accept -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" Version="10.*" />
+    <!-- the WebView package pulls 10.0.0, which has a known advisory (GHSA-rqwp-67g9-2w53) -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

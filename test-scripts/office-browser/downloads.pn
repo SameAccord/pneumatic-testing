@@ -1,0 +1,24 @@
+# Downloads from a web page, checked against the page they came from: the two file lines that
+# need a browser. Uses the demo sites (made-up orders only).
+#
+# Run (from the repository folder), with the demo server running:
+#   cargo run --release --example demo_server -- 127.0.0.1:8098
+#   cargo run --release -p pneumatic_test --bin pneumatic-script -- test-scripts/office-browser --base-url http://127.0.0.1:8098
+
+Suite: Downloaded files
+
+Test: The report's PDF holds the same orders as the page
+  Go to /files/report.html
+  Check the page shows "Sales report"
+  Click Download this report as PDF and save the download as {report}
+  Check the PDF {report} has 1 page
+  Check the PDF {report} contains "Orders: 12"
+  Check the PDF {report} matches the report table
+
+Test: An export made in the page matches the report
+  Go to /files/index.html
+  Click Export grid as CSV and save the download as {grid}
+  Check the file {grid} has 12 rows
+  Go to /files/report.html
+  Check the page shows "Sales report"
+  Check the file {grid} matches the report table

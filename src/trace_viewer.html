@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>pneumatic trace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ :root { --bg: #f7f7f8; --card: #fff; --line: #ddd; --muted: #666; --bad: #b42318; --ok: #067647; --sel: #fff4e5; }
+ @media (prefers-color-scheme: dark) { :root { --bg: #18181b; --card: #222226; --line: #3a3a40; --muted: #a1a1aa; --bad: #f97066; --ok: #47cd89; --sel: #3a2a12; } body { color: #eee; } }
+ * { box-sizing: border-box; }
+ body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); }
+ header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+ header h1 { font-size: 16px; margin: 0; }
+ .muted { color: var(--muted); }
+ main { display: grid; grid-template-columns: minmax(240px, 32%) 1fr; height: calc(100vh - 46px); }
+ #steps { overflow: auto; border-right: 1px solid var(--line); }
+ .step { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+ .step:hover, .step:focus { background: var(--sel); outline: none; }
+ .step.sel { background: var(--sel); border-left: 3px solid #f79009; }
+ .step .a { font-weight: 600; }
+ .step.fail .a { color: var(--bad); }
+ .step .t { float: right; font-variant-numeric: tabular-nums; }
+ #detail { overflow: auto; padding: 12px 16px; }
+ #detail img { max-width: 100%; border: 1px solid var(--line); }
+ .err { color: var(--bad); white-space: pre-wrap; }
+ pre { background: var(--card); border: 1px solid var(--line); padding: 8px; overflow: auto; max-height: 40vh; white-space: pre-wrap; }
+ table { border-collapse: collapse; width: 100%; background: var(--card); }
+ td, th { border: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; word-break: break-all; }
+ .tabs button { background: none; border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; color: inherit; border-radius: 4px; }
+ .tabs button.on { border-color: #f79009; }
+</style></head>
+<body>
+<header><h1 id="name"></h1><span id="summary" class="muted"></span><span class="muted">Text is masked; screenshots are not. Keys: ↑ ↓ to move between steps.</span></header>
+<main><nav id="steps" aria-label="Steps"></nav><section id="detail" aria-live="polite"></section></main>
+<script>
+const TRACE = /*TRACE_DATA*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ms = (a, b) => Math.round((b - a) * 1000) + ' ms';
+let current = 0, tab = 'shot';
+function render() {
+  if (!TRACE) { document.getElementById('detail').textContent = 'No trace data.'; return; }
+  document.getElementById('name').textContent = TRACE.name;
+  const fails = TRACE.steps.filter(s => !s.ok).length;
+  document.getElementById('summary').textContent = TRACE.steps.length + ' steps, ' + fails + ' failed, ' +
+    ms(TRACE.started, TRACE.ended) + (TRACE.passed === false ? ', test FAILED' : TRACE.passed === true ? ', test passed' : '') +
+    Object.entries(TRACE.meta || {}).map(([k, v]) => ' | ' + k + ': ' + v).join('');
+  const nav = document.getElementById('steps');
+  nav.innerHTML = TRACE.steps.map((s, i) =>
+    `<div class="step${s.ok ? '' : ' fail'}${i === current ? ' sel' : ''}" tabindex="0" data-i="${i}">
+       <span class="t muted">${ms(s.start, s.end)}</span><span class="a">${esc(s.index)}. ${esc(s.action)}</span>
+       <div class="muted">${esc(s.target)}${s.detail ? ' = ' + esc(s.detail) : ''}</div></div>`).join('');
+  nav.querySelectorAll('.step').forEach(el => el.onclick = () => { current = +el.dataset.i; render(); });
+  show(TRACE.steps[current]);
+}
+function show(s) {
+  const d = document.getElementById('detail');
+  if (!s) { d.textContent = 'No steps were recorded.'; return; }
+  const net = s.network.map(n => `<tr><td>${esc(n.status)}</td><td>${esc(n.kind)}</td><td>${esc(n.url)}</td><td>${esc(n.mime)}</td></tr>`).join('');
+  const con = s.console.map(c => `<tr><td>${esc(c.level)}</td><td>${esc(c.text)}</td></tr>`).join('');
+  d.innerHTML = `<h2>${esc(s.index)}. ${esc(s.action)} <span class="muted">${esc(s.target)}</span></h2>
+    <div class="muted">${esc(s.url)} · ${ms(s.start, s.end)} · started +${ms(TRACE.started, s.start)}</div>
+    ${s.error ? `<p class="err">${esc(s.error)}</p>` : ''}
+    <p class="tabs"><button data-t="shot">Screenshot</button> <button data-t="dom">Page outline</button>
+      <button data-t="net">Network (${s.network.length})</button> <button data-t="con">Console (${s.console.length})</button></p>
+    <div id="pane"></div>`;
+  const panes = {
+    shot: s.screenshot ? `<img alt="Screen after step ${esc(s.index)}" src="${esc(s.screenshot)}">` : '<p class="muted">No screenshot for this step.</p>',
+    dom: s.snapshot ? `<pre>${esc(s.snapshot)}</pre>` : '<p class="muted">No outline for this step.</p>',
+    net: net ? `<table><tr><th>Status</th><th>Type</th><th>URL</th><th>MIME</th></tr>${net}</table>` : '<p class="muted">No responses.</p>',
+    con: con ? `<table><tr><th>Level</th><th>Message</th></tr>${con}</table>` : '<p class="muted">No console messages.</p>',
+  };
+  d.querySelectorAll('.tabs button').forEach(b => {
+    b.classList.toggle('on', b.dataset.t === tab);
+    b.onclick = () => { tab = b.dataset.t; show(s); };
+  });
+  document.getElementById('pane').innerHTML = panes[tab];
+}
+document.addEventListener('keydown', e => {
+  if (!TRACE) return;
+  if (e.key === 'ArrowDown') { current = Math.min(current + 1, TRACE.steps.length - 1); render(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { current = Math.max(current - 1, 0); render(); e.preventDefault(); }
+});
+// open on the first failed step
+if (TRACE) { const f = TRACE.steps.findIndex(s => !s.ok); if (f >= 0) { current = f; tab = 'shot'; } }
+render();
+</script></body></html>

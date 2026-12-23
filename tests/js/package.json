@@ -1,0 +1,7 @@
+{
+  "name": "pneumatic-js-tests",
+  "private": true,
+  "description": "DOM-emulator tests for the page-side scripts (no browser needed)",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "^24.1.3" }
+}

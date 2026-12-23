@@ -1,0 +1,32 @@
+{
+  "page_url": "https://app.example.test/statement?account=ACC-20417&ssn=123-45-6789",
+  "history": [
+    "https://app.example.test/",
+    "https://app.example.test/search?dob=04/12/1980&name=Avery+Stone",
+    "https://app.example.test/statement?account=ACC-20417&ssn=123-45-6789"
+  ],
+  "requests": [
+    {
+      "url": "https://cdn.analytics.example.net/pixel.gif",
+      "referer": "https://app.example.test/statement?account=ACC-20417&ssn=123-45-6789"
+    }
+  ],
+  "indexed_db": [
+    {
+      "db": "app-cache",
+      "store": "people",
+      "key": "p1",
+      "text": "{\"name\":\"Avery Stone\",\"ssn\":\"123-45-6789\",\"phone\":\"(555) 010-0142\"}"
+    }
+  ],
+  "responses": [
+    {
+      "url": "https://app.example.test/api/profile",
+      "resource_type": "XHR",
+      "cache_control": "public, max-age=3600",
+      "pragma": "",
+      "expires": "",
+      "body": "{\"name\":\"Avery Stone\",\"ssn\":\"123-45-6789\",\"phone\":\"(555) 010-0142\"}"
+    }
+  ]
+}

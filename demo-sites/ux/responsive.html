@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverage: responsive layout</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; }
+  #nav ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+  #burger { display: none; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cards .card { margin: 0; }
+  #layout::after { content: "desktop"; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } #layout::after { content: "tablet"; } }
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    #layout::after { content: "phone"; }
+    #burger { display: inline-block; }
+    #nav ul { display: none; flex-direction: column; gap: 8px; }
+    #nav.open ul { display: flex; }
+    .wide-only { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar"><strong>Responsive</strong>
+    <nav id="nav" aria-label="Main">
+      <button id="burger" aria-expanded="false" aria-controls="nav-list" aria-label="Menu">☰</button>
+      <ul id="nav-list"><li><a href="index.html">Back</a></li><li><a href="#orders">Orders</a></li><li><a href="#reports">Reports</a></li></ul>
+    </nav>
+  </div>
+</header>
+<main>
+  <p>Layout: <strong id="layout"></strong> · Width: <span id="width"></span>px</p>
+  <div class="cards">
+    <div class="card" id="orders"><h2>Orders</h2><p>128 open</p></div>
+    <div class="card" id="reports"><h2>Reports</h2><p>4 new</p></div>
+    <div class="card wide-only" id="trends"><h2>Trends</h2><p>Hidden on phones</p></div>
+  </div>
+</main>
+<script>
+  const w = () => document.getElementById('width').textContent = innerWidth;
+  addEventListener('resize', w); w();
+  document.getElementById('burger').onclick = () => {
+    const nav = document.getElementById('nav');
+    nav.classList.toggle('open');
+    document.getElementById('burger').setAttribute('aria-expanded', nav.classList.contains('open'));
+  };
+</script>
+</body>
+</html>

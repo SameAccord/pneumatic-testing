@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage: heavy data grid</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  th button { background: none; color: inherit; padding: 0; font: inherit; font-weight: 600; }
+  th[aria-sort=ascending] button::after { content: " \25B2"; }
+  th[aria-sort=descending] button::after { content: " \25BC"; }
+  td.num, th.num { text-align: right; }
+  #grid tbody tr:nth-child(even) { background: #f5f7fa; }
+  #loading[hidden] { display: none; }
+  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; align-items: end; }
+</style>
+</head>
+<body>
+<header class="site"><strong>Heavy data</strong><a href="/">All demo sites</a> <a href="infinite.html">Infinite scroll</a></header>
+<main>
+  <div class="card">
+    <h1>Orders</h1>
+    <p class="muted">5,000 made-up orders, paged, sorted and filtered on the server.
+      <code>/api/records?all=1</code> returns every matching row, so a test can check the page against it.</p>
+    <div class="filters">
+      <div><label for="search">Search name or order</label><input id="search" type="search" placeholder="e.g. R-00042"></div>
+      <div><label for="region">Region</label><select id="region"><option value="">All</option><option>North</option><option>South</option><option>East</option><option>West</option><option>Central</option></select></div>
+      <div><label for="status">Status</label><select id="status"><option value="">All</option><option>Open</option><option>Shipped</option><option>Closed</option><option>Returned</option></select></div>
+      <div><label for="size">Rows per page</label><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></div>
+    </div>
+    <p id="summary" aria-live="polite">Loading…</p>
+    <p id="loading" class="muted" hidden>Loading rows…</p>
+    <table id="grid" data-testid="orders-grid">
+      <thead><tr>
+        <th data-key="id" aria-sort="none"><button>Order</button></th>
+        <th data-key="name" aria-sort="none"><button>Customer</button></th>
+        <th data-key="region" aria-sort="none"><button>Region</button></th>
+        <th data-key="date" aria-sort="none"><button>Date</button></th>
+        <th data-key="status" aria-sort="none"><button>Status</button></th>
+        <th data-key="amount" class="num" aria-sort="none"><button>Amount</button></th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="5">Page total</td><td class="num" id="page-total"></td></tr></tfoot>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button id="first">First</button><button id="prev">Previous</button>
+      <span>Page <input id="page" type="number" min="1" value="1" style="width:70px"> of <span id="pages">1</span></span>
+      <button id="next">Next</button><button id="last">Last</button>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
