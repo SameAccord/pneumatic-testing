@@ -83,8 +83,7 @@ On Linux as root in a container, add `--no-sandbox`.
 
 ## Your own project
 
-Add the library and the runner to your test crate. The repo is private, so cargo needs git access
-to it (an SSH key, or a credential helper for HTTPS).
+Add the library and the runner to your test crate.
 
 ```toml
 [dev-dependencies]
@@ -142,8 +141,8 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-Add `pneumatic = { git = "..." }`, `tokio` (with `macros` and `rt-multi-thread`) and `anyhow` to
-`[dependencies]`.
+Add `pneumatic-testing = { git = "..." }` (called `pneumatic` in code), `tokio` (with `macros`
+and `rt-multi-thread`) and `anyhow` to `[dependencies]`.
 
 ## Before you push changes to Pneumatic itself
 

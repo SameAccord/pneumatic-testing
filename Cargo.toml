@@ -1,11 +1,23 @@
 [package]
-name = "pneumatic"
+# "pneumatic" was taken on crates.io; in code the library is still `pneumatic` ([lib] below)
+name = "pneumatic-testing"
 version = "0.1.0"
 edition = "2024"
 description = "Lean Chrome and Edge driver over CDP: Playwright-style auto-wait, passive security checks, axe-core accessibility scans, optional SQL Server checks and an MCP server for Claude Code."
+authors = ["SameAccord"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SameAccord/pneumatic-testing"
-publish = false
+readme = "README.md"
+keywords = ["testing", "browser", "automation", "playwright", "blazor"]
+categories = ["development-tools::testing", "web-programming", "accessibility"]
+# only for working on the repository; not needed to build or use the crate
+exclude = ["/.claude", "/.github", "/.githooks", "/bench", "/packaging", "/scripts", "/wiki"]
+
+[lib]
+name = "pneumatic"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [workspace]
 members = [".", "pneumatic_test"]

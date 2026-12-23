@@ -18,7 +18,7 @@ Commands:
 ProductCode: "{{PRODUCT_CODE}}"
 AppsAndFeaturesEntries:
   - DisplayName: pneumatic-monitor
-    Publisher: pneumatic contributors
+    Publisher: SameAccord
     ProductCode: "{{PRODUCT_CODE}}"
     UpgradeCode: "{C3C6E4BA-B37B-4004-8E95-84BCA913E17A}"
     InstallerType: wix

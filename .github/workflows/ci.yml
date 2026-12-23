@@ -223,8 +223,8 @@ jobs:
       - run: cargo install cargo-llvm-cov --locked
       - name: Line coverage (no browser)
         run: |
-          cargo llvm-cov -p pneumatic --lib --tests --summary-only | tee coverage.txt
-          cargo llvm-cov report -p pneumatic --html --output-dir coverage-html
+          cargo llvm-cov -p pneumatic-testing --lib --tests --summary-only | tee coverage.txt
+          cargo llvm-cov report -p pneumatic-testing --html --output-dir coverage-html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage

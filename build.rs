@@ -26,7 +26,7 @@ fn main() {
     let info = version_info(
         version,
         &[
-            ("CompanyName", "pneumatic contributors"),
+            ("CompanyName", "SameAccord"),
             (
                 "FileDescription",
                 "pneumatic-monitor: synthetic checks for servers",

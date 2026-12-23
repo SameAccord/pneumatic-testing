@@ -158,10 +158,19 @@ iPhone (see [Status](#status-and-what-is-not-tested)).
 ```toml
 # Cargo.toml
 [dependencies]
-pneumatic = { git = "https://github.com/SameAccord/pneumatic-testing" }
+pneumatic-testing = { git = "https://github.com/SameAccord/pneumatic-testing" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 anyhow = "1"
 ```
+
+The package is called `pneumatic-testing`; in code the library is `pneumatic`. To install the
+command-line tools instead (`pneumatic-mcp`, `pneumatic-doctor`, `pneumatic-codegen` and others):
+
+```
+cargo install --locked --git https://github.com/SameAccord/pneumatic-testing pneumatic-testing
+```
+
+`pneumatic-monitor` and `pneumatic-evidence` are optional: add `--features monitor,evidence`.
 
 ```rust
 use pneumatic::{A11yOptions, Channel, Driver, Impact, LaunchOptions, Severity, by_role};

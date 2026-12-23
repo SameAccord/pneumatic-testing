@@ -22,14 +22,14 @@
   <!-- Never change the UpgradeCode: it ties every version together, so a newer MSI replaces an older one. -->
   <Package
       Name="pneumatic-monitor"
-      Manufacturer="pneumatic contributors"
+      Manufacturer="SameAccord"
       Version="$(var.Version)"
       UpgradeCode="C3C6E4BA-B37B-4004-8E95-84BCA913E17A"
       Scope="perMachine"
       Language="1033"
       Compressed="yes">
 
-    <SummaryInformation Description="pneumatic-monitor: synthetic checks for servers" Manufacturer="pneumatic contributors" />
+    <SummaryInformation Description="pneumatic-monitor: synthetic checks for servers" Manufacturer="SameAccord" />
 
     <!--
       AllowDowngrades: installing the previous MSI over a newer one is the rollback (docs/monitor.md

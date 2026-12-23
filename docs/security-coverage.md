@@ -1,7 +1,7 @@
 # Security test coverage
 
 What the tests prove about each security feature, and what they do not. Regenerate the line
-numbers with `cargo llvm-cov -p pneumatic --lib --tests --summary-only` (CI uploads the HTML
+numbers with `cargo llvm-cov -p pneumatic-testing --lib --tests --summary-only` (CI uploads the HTML
 report as the `coverage` artifact).
 
 ## How the checks are tested
