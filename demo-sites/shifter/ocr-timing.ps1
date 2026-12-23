@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $ErrorActionPreference = "Continue"
 cargo build --release --example demo_server
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-cargo build --release -p pneumatic_test --example ocr_shifter
+cargo build --release -p pneumatic-runner --example ocr_shifter
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $server = Start-Process -PassThru -NoNewWindow (Join-Path $bin "demo_server.exe") -ArgumentList "127.0.0.1:$Port"

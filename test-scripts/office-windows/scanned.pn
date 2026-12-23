@@ -2,7 +2,7 @@
 # engine built into Windows, so this runs on Windows only. Made-up results only.
 #
 # Run (from the repository folder, on Windows):
-#   cargo run --release -p pneumatic_test --bin pneumatic-script -- test-scripts/office-windows
+#   cargo run --release -p pneumatic-runner --bin pneumatic-script -- test-scripts/office-windows
 
 Suite: Scanned files
 

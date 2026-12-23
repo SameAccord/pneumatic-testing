@@ -43,7 +43,7 @@ async fn auto_logoff_sends_a_notice(t: TestContext) -> anyhow::Result<()> {
 }
 ```
 
-SQL steps need the feature on the runner: `pneumatic_test = { path = "...", features = ["mssql"] }`.
+SQL steps need the feature on the runner: `pneumatic-runner = { version = "0.1", features = ["mssql"] }`.
 
 ## What happens when the test ends
 
@@ -249,7 +249,7 @@ Each also works in `pneumatic.toml` without the `--`.
 
 - `cargo test --lib -- command:: files:: sqlsteps:: mail::`: the library, including a fake
   Mailpit and a fake SMTP server.
-- `cargo test -p pneumatic_test --test steps`: the runner putting files back after a pass, a
+- `cargo test -p pneumatic-runner --test steps`: the runner putting files back after a pass, a
   failure, a timeout and a run that died; undo failures; steps as data; the SQL and SMTP
   refusals.
 - `cargo test --features mssql --test sql_steps`: against a real SQL Server when

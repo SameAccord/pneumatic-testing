@@ -124,7 +124,7 @@ fn usage() {
 }
 
 /// Every example script against the demo sites in a real browser. Needs Chrome or Edge:
-/// `cargo test -p pneumatic_test --test script_cli -- --ignored --nocapture`.
+/// `cargo test -p pneumatic-runner --test script_cli -- --ignored --nocapture`.
 #[test]
 #[ignore = "needs Chrome or Edge"]
 fn examples_pass_in_a_real_browser() {

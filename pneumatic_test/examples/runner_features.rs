@@ -4,7 +4,7 @@
 //! they are installed), `AnyPage` and merging sharded results. Exits 0 when every check holds.
 //!
 //! ```text
-//! cargo run -p pneumatic_test --example runner_features [-- --no-sandbox]
+//! cargo run -p pneumatic-runner --example runner_features [-- --no-sandbox]
 //! ```
 
 use std::path::Path;

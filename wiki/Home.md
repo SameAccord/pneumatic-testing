@@ -32,7 +32,7 @@ into Chrome and Edge.
 | Piece | What it is |
 |---|---|
 | `pneumatic` | the Rust library: launch, contexts, tabs, auto-wait, `expect`, checks |
-| `pneumatic_test` | a Playwright Test-style runner: parallel workers, retries, tags, traces, HTML and JUnit reports |
+| `pneumatic_test` (package `pneumatic-runner`) | a Playwright Test-style runner: parallel workers, retries, tags, traces, HTML and JUnit reports |
 | `pneumatic-mcp` | an MCP server so Claude Code and other MCP clients can drive the browser |
 | `pneumatic-codegen` | a recorder that writes Rust tests as you click, and converts Selenium IDE and Playwright scripts |
 | `pneumatic-webdriver` | a WebDriver server, so existing Selenium suites run on Pneumatic |

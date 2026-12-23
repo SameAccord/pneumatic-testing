@@ -6,7 +6,7 @@
 //! cargo run --release --example demo_server -- 127.0.0.1:8098 --wasm target/demo-wasm/wwwroot &
 //! dotnet run -c Release --project demo-sites/l4-blazor-server --urls http://127.0.0.1:5101 &
 //! PNEUMATIC_DEMO_BLAZOR_SERVER=http://127.0.0.1:5101 PNEUMATIC_DEMO_BLAZOR_WASM=1 \
-//!   cargo run -p pneumatic_test --example demo_sites -- --base-url http://127.0.0.1:8098
+//!   cargo run -p pneumatic-runner --example demo_sites -- --base-url http://127.0.0.1:8098
 //! ```
 //!
 //! Blazor Server tests are skipped unless `PNEUMATIC_DEMO_BLAZOR_SERVER` is set, and Blazor

@@ -44,12 +44,13 @@ Locators become pneumatic selector strings:
 | `locator("tr").filter(has_text="Paid").first` | `tr >> has-text=Paid >> nth=0` |
 | `frame_locator("#pay").get_by_label("Card")` | `#pay >> enter-frame >> label=Card` |
 
-Then add the file as a test target and run it:
+Then add the file as a test target and run it (the package is `pneumatic-runner`; in code it is
+`pneumatic_test`):
 
 ```toml
 # Cargo.toml
 [dev-dependencies]
-pneumatic_test = { git = "https://github.com/SameAccord/pneumatic-testing" }
+pneumatic-runner = "0.1"
 anyhow = "1"
 
 [[test]]

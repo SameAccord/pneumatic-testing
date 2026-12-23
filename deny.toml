@@ -39,7 +39,7 @@ allow = [
 confidence-threshold = 0.9
 
 [licenses.private]
-# our own crates: pneumatic-testing and pneumatic_test
+# our own crates: pneumatic-testing and pneumatic-runner
 ignore = true
 
 [bans]

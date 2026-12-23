@@ -1,6 +1,7 @@
 [package]
-name = "pneumatic_test"
-version = "0.1.0"
+# in code the library is `pneumatic_test` ([lib] below)
+name = "pneumatic-runner"
+version = "0.1.1"
 edition = "2024"
 description = "A Playwright Test-style runner for pneumatic: parallel workers, retries, timeouts, tags, traces and screenshots on failure, security scans with a severity gate, HTML and JUnit reports."
 authors = ["SameAccord"]
@@ -10,6 +11,9 @@ readme = "../README.md"
 keywords = ["testing", "browser", "automation", "playwright", "runner"]
 categories = ["development-tools::testing"]
 
+[lib]
+name = "pneumatic_test"
+
 [features]
 # plain-English scripts: a click that finds no element tries the words on screen (Windows OCR)
 ocr = ["pneumatic/ocr"]
@@ -18,7 +22,7 @@ mssql = ["pneumatic/mssql"]
 
 [dependencies]
 # office and pdf: Word, Excel, CSV and PDF lines of scripts (src/script/office.rs)
-pneumatic = { package = "pneumatic-testing", version = "0.1.0", path = "..", default-features = false, features = ["mail", "office", "pdf"] }
+pneumatic = { package = "pneumatic-testing", version = "0.1.1", path = "..", default-features = false, features = ["mail", "office", "pdf"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util", "fs"] }
 anyhow = "1"
 # --health-url (src/breaker.rs); the same build the main crate uses for its HTTP calls
@@ -33,7 +37,7 @@ url = "2.5"
 
 [dev-dependencies]
 # the demo flows read a downloaded PDF (examples/demo_pages.rs) and the screen (ocr_shifter.rs)
-pneumatic = { package = "pneumatic-testing", version = "0.1.0", path = "..", default-features = false, features = ["pdf", "ocr"] }
+pneumatic = { package = "pneumatic-testing", version = "0.1.1", path = "..", default-features = false, features = ["pdf", "ocr"] }
 
 [[test]]
 name = "runner"

@@ -28,13 +28,13 @@ in [`test-scripts/`](../test-scripts) run against the demo sites (made-up data o
 cargo run --release --example demo_server -- 127.0.0.1:8098
 
 # run a folder of scripts (or one file); runner options come after the scripts
-cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/ward --base-url http://127.0.0.1:8098 --workers 2
+cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/ward --base-url http://127.0.0.1:8098 --workers 2
 
 # no browser: read every script and report each line that is not understood
-cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts --check
+cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts --check
 
 # no browser: what each test will do, line by line, with recipes opened up
-cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts --explain
+cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts --explain
 ```
 
 A folder means every `.pn` file below it. Given one file, the runner also reads the other `.pn`
@@ -219,12 +219,12 @@ recipe that uses itself, a `{name}` a recipe does not have, two tests with the s
 
 ## How the language itself is tested
 
-- `cargo test -p pneumatic_test --lib script`: every sentence shape, element phrase, file
+- `cargo test -p pneumatic-runner --lib script`: every sentence shape, element phrase, file
   header, recipe and data rule, and the runner's choices (which selector it takes, waiting,
   several matches, what each step does to the page) against a fake page, without a browser.
-- `cargo test -p pneumatic_test --test script_cli`: the `pneumatic-script` command (`--check`,
+- `cargo test -p pneumatic-runner --test script_cli`: the `pneumatic-script` command (`--check`,
   `--explain`, runner options, exit codes).
-- `cargo test -p pneumatic_test --test script_cli -- --ignored --nocapture`: every script in
+- `cargo test -p pneumatic-runner --test script_cli -- --ignored --nocapture`: every script in
   `test-scripts/` against the demo sites in a real browser (needs Chrome or Edge). The
   [tour](../test-scripts/ward/tour.pn) uses every kind of step at least once.
 

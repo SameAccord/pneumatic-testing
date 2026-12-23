@@ -54,7 +54,7 @@ End-to-end tests need Chrome or Microsoft Edge installed:
 
 ```
 cargo run --example fixture_server -- 127.0.0.1:8099 &
-cargo run -p pneumatic_test --example fixture_e2e -- --base-url http://127.0.0.1:8099 --browser chrome
+cargo run -p pneumatic-runner --example fixture_e2e -- --base-url http://127.0.0.1:8099 --browser chrome
 cargo run --bin pneumatic-webdriver -- --port 4444 &
 cargo run --example webdriver_signin
 ```

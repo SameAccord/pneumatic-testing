@@ -12,7 +12,7 @@ target=${CARGO_TARGET_DIR:-target}
 rm -rf -- ./target/ocr-timing
 mkdir -p "$out"
 cargo build --release --example demo_server
-cargo build --release -p pneumatic_test --example ocr_shifter
+cargo build --release -p pneumatic-runner --example ocr_shifter
 "$target/release/examples/demo_server" "127.0.0.1:$port" &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT

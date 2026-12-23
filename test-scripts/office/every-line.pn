@@ -3,7 +3,7 @@
 # Made-up patients only. No browser opens.
 #
 # Run (from the repository folder):
-#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/every-line.pn
+#   cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office/every-line.pn
 
 Suite: Every file line
 Data discharges: patients-today.xlsx

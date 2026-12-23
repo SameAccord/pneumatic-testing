@@ -285,7 +285,7 @@ jobs:
       - name: Build
         run: |
           cargo build --release --example fixture_server --example test_flow --example webdriver_signin --bin pneumatic-webdriver --bin pneumatic-doctor
-          cargo build --release -p pneumatic_test --example fixture_e2e --example timeout_causes --example crash_recovery --example runner_features --bin pneumatic-merge-reports
+          cargo build --release -p pneumatic-runner --example fixture_e2e --example timeout_causes --example crash_recovery --example runner_features --bin pneumatic-merge-reports
       - name: Machine check (browsers, policies, proxy, DevTools, disk)
         run: >
           ./target/release/pneumatic-doctor --browser ${{ matrix.browser }} ${{ matrix.no_sandbox }}
@@ -611,7 +611,7 @@ jobs:
         shell: bash
         run: |
           cargo build --release --example demo_server
-          cargo build --release -p pneumatic_test --example ocr_shifter
+          cargo build --release -p pneumatic-runner --example ocr_shifter
       - name: Start the demo sites
         shell: pwsh
         run: Start-Process -FilePath target/release/examples/demo_server.exe -ArgumentList 127.0.0.1:8098 -WindowStyle Hidden

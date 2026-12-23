@@ -158,7 +158,7 @@ iPhone (see [Status](#status-and-what-is-not-tested)).
 ```toml
 # Cargo.toml
 [dependencies]
-pneumatic-testing = { git = "https://github.com/SameAccord/pneumatic-testing" }
+pneumatic-testing = "0.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 anyhow = "1"
 ```
@@ -167,7 +167,7 @@ The package is called `pneumatic-testing`; in code the library is `pneumatic`. T
 command-line tools instead (`pneumatic-mcp`, `pneumatic-doctor`, `pneumatic-codegen` and others):
 
 ```
-cargo install --locked --git https://github.com/SameAccord/pneumatic-testing pneumatic-testing
+cargo install --locked pneumatic-testing
 ```
 
 `pneumatic-monitor` and `pneumatic-evidence` are optional: add `--features monitor,evidence`.
@@ -216,13 +216,15 @@ after each test, and HTML, JUnit and JSON reports.
 ```toml
 # Cargo.toml
 [dev-dependencies]
-pneumatic_test = { git = "https://github.com/SameAccord/pneumatic-testing" }
+pneumatic-runner = "0.1"
 anyhow = "1"
 
 [[test]]
 name = "e2e"
 harness = false
 ```
+
+The package is called `pneumatic-runner`; in code the library is `pneumatic_test`.
 
 ```rust
 // tests/e2e.rs
@@ -418,7 +420,7 @@ Test: A new medication order starts as pending @smoke
   Check the row with "Tylenol" shows "Pending"
 ```
 
-`cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts --base-url http://127.0.0.1:8098`.
+`cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts --base-url http://127.0.0.1:8098`.
 Elements are named as the screen shows them, recipes are reusable steps, and data sets feed
 `Use a patient from patients where unit is Oncology` lines. See [docs/test-scripts.md](docs/test-scripts.md).
 

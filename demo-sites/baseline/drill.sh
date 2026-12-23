@@ -20,7 +20,7 @@ if [ -d "$OUT" ]; then rm -rf -- "$OUT"; fi
 mkdir -p "$OUT"
 
 cargo build --release --example demo_server --example order_desk_score
-cargo build --release -p pneumatic_test --example order_desk
+cargo build --release -p pneumatic-runner --example order_desk
 
 "$BIN/demo_server" "127.0.0.1:$P10" --order-desk v1.0 & S10=$!
 "$BIN/demo_server" "127.0.0.1:$P11" --order-desk v1.1 & S11=$!

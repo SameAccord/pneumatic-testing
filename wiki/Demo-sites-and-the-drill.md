@@ -40,9 +40,9 @@ Open `http://127.0.0.1:8098/` for an index. Then run the flows:
 
 ```
 PNEUMATIC_DEMO_BLAZOR_SERVER=http://127.0.0.1:5101 PNEUMATIC_DEMO_BLAZOR_WASM=1 \
-  cargo run -p pneumatic_test --example demo_sites -- --base-url http://127.0.0.1:8098
+  cargo run -p pneumatic-runner --example demo_sites -- --base-url http://127.0.0.1:8098
 
-cargo run -p pneumatic_test --example demo_pages -- --base-url http://127.0.0.1:8098
+cargo run -p pneumatic-runner --example demo_pages -- --base-url http://127.0.0.1:8098
 ```
 
 `demo_sites` has one flow per level (tags `@l1` to `@l6`, `@blazor_server`, `@blazor_wasm`,

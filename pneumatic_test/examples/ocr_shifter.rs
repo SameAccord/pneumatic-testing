@@ -6,7 +6,7 @@
 //!
 //! ```text
 //! cargo run --release --example demo_server -- 127.0.0.1:8098
-//! cargo run --release -p pneumatic_test --example ocr_shifter -- --base-url http://127.0.0.1:8098 --workers 1
+//! cargo run --release -p pneumatic-runner --example ocr_shifter -- --base-url http://127.0.0.1:8098 --workers 1
 //! ```
 //!
 //! Or `demo-sites/shifter/ocr-timing.ps1`, which does both. `ocr_before_and_after` runs the

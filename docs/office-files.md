@@ -18,7 +18,7 @@ They live in [`test-scripts/office/`](../test-scripts/office/), with the sample 
 them. Run them from the Pneumatic folder:
 
 ```text
-cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office
+cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office
 ```
 
 The new documents land in `test-scripts/office/out/`. The whole folder takes well under a second.

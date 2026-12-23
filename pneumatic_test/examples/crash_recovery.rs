@@ -7,7 +7,7 @@
 //! of that holds.
 //!
 //! ```text
-//! cargo run -p pneumatic_test --example crash_recovery -- --browser msedge
+//! cargo run -p pneumatic-runner --example crash_recovery -- --browser msedge
 //! ```
 
 use std::time::Duration;

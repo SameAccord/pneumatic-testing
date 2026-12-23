@@ -2,7 +2,7 @@
 //! only succeed, fail or wait, so every status can be shown in a few seconds.
 //!
 //! ```text
-//! cargo run -p pneumatic_test --example outcomes_demo -- --retries 1
+//! cargo run -p pneumatic-runner --example outcomes_demo -- --retries 1
 //! ```
 //!
 //! See docs/outcomes.md.

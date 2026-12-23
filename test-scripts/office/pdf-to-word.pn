@@ -3,7 +3,7 @@
 # Made-up results only. No browser opens.
 #
 # Run (from the repository folder):
-#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/pdf-to-word.pn
+#   cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office/pdf-to-word.pn
 
 Suite: PDF to Word
 

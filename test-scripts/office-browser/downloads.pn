@@ -3,7 +3,7 @@
 #
 # Run (from the repository folder), with the demo server running:
 #   cargo run --release --example demo_server -- 127.0.0.1:8098
-#   cargo run --release -p pneumatic_test --bin pneumatic-script -- test-scripts/office-browser --base-url http://127.0.0.1:8098
+#   cargo run --release -p pneumatic-runner --bin pneumatic-script -- test-scripts/office-browser --base-url http://127.0.0.1:8098
 
 Suite: Downloaded files
 

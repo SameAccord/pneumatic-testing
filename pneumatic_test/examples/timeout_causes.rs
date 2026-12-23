@@ -7,7 +7,7 @@
 //! the runner names each cause and saves `timeout.json`. Exits 0 when every cause is right.
 //!
 //! ```text
-//! cargo run -p pneumatic_test --example timeout_causes -- --browser msedge
+//! cargo run -p pneumatic-runner --example timeout_causes -- --browser msedge
 //! ```
 
 use std::time::Duration;

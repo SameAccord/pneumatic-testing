@@ -45,7 +45,7 @@ function Run-Scripts([string]$folder, [string[]]$extra) {
 }
 
 Write-Host "Building the script runner and the demo server (release)..."
-cargo build --release -p pneumatic_test --bin pneumatic-script
+cargo build --release -p pneumatic-runner --bin pneumatic-script
 if ($LASTEXITCODE -ne 0) { throw "the build failed" }
 cargo build --release --example demo_server
 if ($LASTEXITCODE -ne 0) { throw "the demo server build failed" }

@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 
 cargo build --release --example demo_server --example order_desk_score
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-cargo build --release -p pneumatic_test --example order_desk
+cargo build --release -p pneumatic-runner --example order_desk
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $s10 = Start-Process -PassThru -NoNewWindow (Join-Path $bin "demo_server.exe") -ArgumentList "127.0.0.1:$P10", "--order-desk", "v1.0"

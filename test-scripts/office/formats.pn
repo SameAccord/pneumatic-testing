@@ -2,7 +2,7 @@
 # plain text. Made-up patients only. No browser opens.
 #
 # Run (from the repository folder):
-#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/formats.pn
+#   cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office/formats.pn
 
 Suite: Other formats
 

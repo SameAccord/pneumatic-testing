@@ -7,7 +7,7 @@
 //!
 //! ```text
 //! cargo run --release --example demo_server -- 127.0.0.1:8098 &
-//! cargo run -p pneumatic_test --example demo_pages -- --base-url http://127.0.0.1:8098
+//! cargo run -p pneumatic-runner --example demo_pages -- --base-url http://127.0.0.1:8098
 //! ```
 //!
 //! Tags: `@modals`, `@data`, `@graphics`, `@files`, `@forms`, `@ux`, `@live`. These are kept

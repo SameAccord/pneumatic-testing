@@ -1,7 +1,7 @@
 [package]
 # "pneumatic" was taken on crates.io; in code the library is still `pneumatic` ([lib] below)
 name = "pneumatic-testing"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Lean Chrome and Edge driver over CDP: Playwright-style auto-wait, passive security checks, axe-core accessibility scans, optional SQL Server checks and an MCP server for Claude Code."
 authors = ["SameAccord"]

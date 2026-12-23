@@ -70,7 +70,7 @@ jobs:
       - name: Build
         run: |
           cargo build --release --example fixture_server
-          cargo build --release -p pneumatic_test --example fixture_e2e --example crash_recovery --bin pneumatic-flake-gate
+          cargo build --release -p pneumatic-runner --example fixture_e2e --example crash_recovery --bin pneumatic-flake-gate
       - name: Start the fixture app
         shell: pwsh
         run: Start-Process -FilePath target/release/examples/fixture_server.exe -ArgumentList 127.0.0.1:8099 -WindowStyle Hidden
@@ -194,7 +194,7 @@ jobs:
       - name: Build the end-to-end pieces
         run: |
           cargo build --release --example fixture_server --example test_flow
-          cargo build --release -p pneumatic_test --example fixture_e2e --example timeout_causes --example crash_recovery
+          cargo build --release -p pneumatic-runner --example fixture_e2e --example timeout_causes --example crash_recovery
       - name: Start the fixture app (Linux)
         if: runner.os != 'Windows'
         run: ./target/release/examples/fixture_server 127.0.0.1:8099 &

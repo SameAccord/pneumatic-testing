@@ -1,9 +1,9 @@
 //! The runner's reliability options on tests that need no browser (docs/reliability.md):
 //!
 //! ```text
-//! cargo run -p pneumatic_test --example reliability_demo -- --retries 2
-//! DEMO_APP_DOWN=1 cargo run -p pneumatic_test --example reliability_demo -- --breaker 3 --heartbeat out/heartbeat.json
-//! cargo run -p pneumatic_test --example reliability_demo -- --resume
+//! cargo run -p pneumatic-runner --example reliability_demo -- --retries 2
+//! DEMO_APP_DOWN=1 cargo run -p pneumatic-runner --example reliability_demo -- --breaker 3 --heartbeat out/heartbeat.json
+//! cargo run -p pneumatic-runner --example reliability_demo -- --resume
 //! ```
 //!
 //! - "admits a patient" creates test data, removed after the test by `Runner::cleanup`.

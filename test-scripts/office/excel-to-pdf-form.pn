@@ -2,7 +2,7 @@
 # today's list. Made-up patients only. No browser opens.
 #
 # Run (from the repository folder):
-#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/excel-to-pdf-form.pn
+#   cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office/excel-to-pdf-form.pn
 
 Suite: Excel to PDF form
 Data discharges: patients-today.xlsx

@@ -81,7 +81,7 @@ jobs:
       - name: Build
         run: |
           cargo build --release --example demo_server --example memory_table
-          cargo build --release -p pneumatic_test --example demo_sites
+          cargo build --release -p pneumatic-runner --example demo_sites
 
       - name: Publish the Blazor WebAssembly demo
         id: wasm

@@ -76,18 +76,19 @@ Useful `test_flow` flags: `--contexts 8`, `--trace on|retain-on-failure`, `--bla
 Then run the fixture suite with the test runner:
 
 ```
-cargo run -p pneumatic_test --example fixture_e2e -- --base-url http://127.0.0.1:8099
+cargo run -p pneumatic-runner --example fixture_e2e -- --base-url http://127.0.0.1:8099
 ```
 
 On Linux as root in a container, add `--no-sandbox`.
 
 ## Your own project
 
-Add the library and the runner to your test crate.
+Add the runner to your test crate. The package is called `pneumatic-runner`; in code the library is
+`pneumatic_test`.
 
 ```toml
 [dev-dependencies]
-pneumatic_test = { git = "https://github.com/SameAccord/pneumatic-testing" }
+pneumatic-runner = "0.1"
 anyhow = "1"
 
 [[test]]
@@ -141,7 +142,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-Add `pneumatic-testing = { git = "..." }` (called `pneumatic` in code), `tokio` (with `macros`
+Add `pneumatic-testing = "0.1"` (called `pneumatic` in code), `tokio` (with `macros`
 and `rt-multi-thread`) and `anyhow` to `[dependencies]`.
 
 ## Before you push changes to Pneumatic itself

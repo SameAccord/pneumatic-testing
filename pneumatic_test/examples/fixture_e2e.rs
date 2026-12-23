@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! cargo run --release --example fixture_server -- 127.0.0.1:8099 &
-//! cargo run -p pneumatic_test --example fixture_e2e -- --base-url http://127.0.0.1:8099 --no-sandbox
+//! cargo run -p pneumatic-runner --example fixture_e2e -- --base-url http://127.0.0.1:8099 --no-sandbox
 //! ```
 
 use anyhow::Result;

@@ -37,7 +37,7 @@ Without `--wasm`, the demo server serves everything except the WebAssembly app. 
 
 ```text
 PNEUMATIC_DEMO_BLAZOR_SERVER=http://127.0.0.1:5101 PNEUMATIC_DEMO_BLAZOR_WASM=1 \
-  cargo run -p pneumatic_test --example demo_sites -- --base-url http://127.0.0.1:8098
+  cargo run -p pneumatic-runner --example demo_sites -- --base-url http://127.0.0.1:8098
 ```
 
 | Variable | Effect |
@@ -63,7 +63,7 @@ offline and WebSockets (`/live/`). The index at `/` links them all.
 
 ```text
 cargo run --release --example demo_server -- 127.0.0.1:8098
-cargo run -p pneumatic_test --example demo_pages -- --base-url http://127.0.0.1:8098
+cargo run -p pneumatic-runner --example demo_pages -- --base-url http://127.0.0.1:8098
 ```
 
 The data flow writes its grid check to `grid-report.json` (values masked). The files flow checks

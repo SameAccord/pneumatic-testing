@@ -3,7 +3,7 @@
 # Made-up patients only.
 #
 # Run (from the repository folder):
-#   cargo run -p pneumatic_test --bin pneumatic-script -- test-scripts/office/excel-to-word.pn
+#   cargo run -p pneumatic-runner --bin pneumatic-script -- test-scripts/office/excel-to-word.pn
 # The new documents land in test-scripts/office/out/.
 
 Suite: Excel to Word

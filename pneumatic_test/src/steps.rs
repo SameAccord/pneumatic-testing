@@ -654,7 +654,7 @@ impl TestContext {
 #[cfg(not(feature = "mssql"))]
 fn no_mssql() -> anyhow::Error {
     anyhow!(
-        "SQL steps need the `mssql` feature: pneumatic_test = {{ ..., features = [\"mssql\"] }}"
+        "SQL steps need the `mssql` feature: pneumatic-runner = {{ ..., features = [\"mssql\"] }}"
     )
 }
 
