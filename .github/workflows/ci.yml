@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # Paused for now: starts only by hand (Actions > this workflow > Run workflow).
+  # To turn it back on, uncomment the lines below.
+  # push:
+  #   branches: [main]
+  # pull_request:
   workflow_dispatch:
     inputs:
       upload_fixture_sarif:

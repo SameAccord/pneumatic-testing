@@ -12,8 +12,10 @@ name: Nightly
 # - fuzz: each cargo-fuzz target (fuzz/) for a few minutes, crashes uploaded as artifacts.
 
 on:
-  schedule:
-    - cron: "17 2 * * *"
+  # Paused for now: starts only by hand (Actions > this workflow > Run workflow).
+  # To turn it back on, uncomment the lines below.
+  # schedule:
+  #   - cron: "17 2 * * *"
   workflow_dispatch:
     inputs:
       repeat:

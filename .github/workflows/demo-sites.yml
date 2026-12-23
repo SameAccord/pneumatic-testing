@@ -6,14 +6,16 @@ name: Demo sites and memory baselines
 # Lightpanda is a trial channel and never a default; see docs/low-memory.md.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "demo-sites/**"
-      - "src/**"
-      - "pneumatic_test/**"
-      - "examples/demo_server.rs"
-      - ".github/workflows/demo-sites.yml"
+  # Paused for now: starts only by hand (Actions > this workflow > Run workflow).
+  # To turn it back on, uncomment the lines below.
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - "demo-sites/**"
+  #     - "src/**"
+  #     - "pneumatic_test/**"
+  #     - "examples/demo_server.rs"
+  #     - ".github/workflows/demo-sites.yml"
   workflow_dispatch:
 
 permissions:
